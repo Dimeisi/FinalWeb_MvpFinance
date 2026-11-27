@@ -4,7 +4,7 @@
 > Kazakhstan's small and medium businesses raise capital by selling equity, and ordinary people
 > invest in them.
 
-Status: **draft v1** · Last updated: 2026-11-27 · Owner: Anushervon Zoirov
+Status: **v2: built** · Last updated: 2026-11-27 · Owner: Anushervon Zoirov
 
 ---
 
@@ -83,7 +83,7 @@ in `localStorage`.
 | Invest | `invest.html?id=…` | Amount input (min ticket), live equity %, terms checkbox → "Proceed to payment". | Yes |
 | Payment (demo) | `payment.html` | Simulated bank page (see §6). | Yes |
 | My portfolio | `portfolio.html` | List of my investments, status, equity %, **download certificate (PDF)**. | Yes |
-| Watchlist | `watchlist.html` | Saved companies. Counter shown in the header. | Yes |
+| Watchlist | `watchlist.html` | Saved companies, kept in `localStorage` (course requirement for this feature). Counter shown in the header. | No |
 
 ### Business side
 | Page | File | Content | Login? |
@@ -184,11 +184,10 @@ investments
   certificate_no  text UNIQUE     -- issued when paid
   created_at, paid_at  timestamptz
 
-watchlist
-  user_id         FK → users.id
-  company_id      FK → companies.id
-  PRIMARY KEY (user_id, company_id)
 ```
+
+The watchlist is not in the database: the grading rules require it to be saved in `localStorage`,
+which also lets visitors save companies without an account.
 
 **Equity maths.** A business sets *funding goal* and *valuation*; equity offered = goal ÷ valuation × 100.
 An investor's share = amount ÷ valuation × 100. Example: valuation ₸500M, investment ₸1M → **0.2%**.
@@ -204,7 +203,8 @@ An investor's share = amount ÷ valuation × 100. Example: valuation ₸500M, in
 | GET | `/api/companies/:id` | anyone | One company |
 | POST | `/api/companies` | business | Create listing (starts *under_review*) |
 | GET | `/api/dashboard` | business | My listing + its investors |
-| GET/POST/DELETE | `/api/watchlist` | investor | Saved companies |
+| GET | `/api/stats` | anyone | Numbers for the entry page |
+| GET | `/api/investments/ref/:ref` | investor | Details for the payment page |
 | POST | `/api/investments` | investor | Create *pending* investment |
 | POST | `/api/payments/confirm` | investor | Demo payment result → *paid* / *failed* |
 | GET | `/api/investments` | investor | My portfolio |
@@ -252,7 +252,8 @@ above each feature, no Console errors, works at 375px and 1280px.
 ├── data/companies.json   fallback data for the marketplace
 ├── images/
 ├── server/           back end (deployed to Render)
-│   ├── index.js  routes/  db/schema.sql  db/seed.sql
+│   ├── index.js  auth.js  validate.js  certificate.js  routes/  fonts/
+│   ├── db/schema.sql  db/setup.js  db/pool.js
 │   └── package.json
 └── docs/SPEC.md
 ```
@@ -265,7 +266,6 @@ notifications, secondary market (reselling shares).
 ## 12. Open items
 
 - [ ] Team members' names and GitHub usernames for the feature table (remind before submission).
-- [ ] Confirm with the professor that server-side Node packages (express, pg, bcrypt, jsonwebtoken,
-      PDF generator) are fine — the "no libraries" rule is written for the browser JavaScript.
+- [x] Professor confirmed server-side Node packages (express, pg, bcryptjs, jsonwebtoken, pdfkit) are fine.
 - [ ] GitHub Pages enabled on the repository (admin: Dimeisi).
 - [ ] Each member makes 3+ JavaScript commits from their own account.
