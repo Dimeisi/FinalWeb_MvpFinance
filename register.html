@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create an account — Üles</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/i18n.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/forms.js" defer></script>
+  <script src="js/register.js" defer></script>
+</head>
+<body data-side="any">
+  <main>
+    <div class="container form-page">
+      <header class="page-head">
+        <h1 data-i18n="register.title">Create an account</h1>
+        <p data-i18n="register.lead">One account is either an investor account or a business account.</p>
+      </header>
+
+      <div id="register-notice"></div>
+
+      <form id="register-form" class="form-grid" novalidate>
+        <fieldset class="field">
+          <legend data-i18n="register.role">I want to</legend>
+          <div class="role-picker">
+            <label class="role-option">
+              <input type="radio" name="role" value="investor" checked>
+              <span data-i18n="register.roleInvestor">Invest</span>
+              <small data-i18n="register.roleInvestorHint">Buy shares in businesses</small>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="business">
+              <span data-i18n="register.roleBusiness">Raise capital</span>
+              <small data-i18n="register.roleBusinessHint">List my company</small>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="full-name" data-i18n="form.fullName">Full name</label>
+          <input id="full-name" name="full_name" type="text" autocomplete="name" required>
+          <p class="field-error" id="full-name-error"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="email" data-i18n="form.email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+            <p class="field-error" id="email-error"></p>
+          </div>
+          <div class="field">
+            <label for="phone" data-i18n="form.phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 701 234 56 78" required>
+            <p class="field-error" id="phone-error"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="birth-date" data-i18n="form.birthDate">Date of birth</label>
+          <input id="birth-date" name="birth_date" type="date" autocomplete="bday" required>
+          <p class="hint" data-i18n="form.birthHint">You must be 18 or older to invest or raise money.</p>
+          <p class="field-error" id="birth-date-error"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="password" data-i18n="form.password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" required>
+            <p class="hint" data-i18n="form.passwordHint">At least 8 characters.</p>
+            <p class="field-error" id="password-error"></p>
+          </div>
+          <div class="field">
+            <label for="password-repeat" data-i18n="form.passwordRepeat">Repeat password</label>
+            <input id="password-repeat" name="password_repeat" type="password" autocomplete="new-password" required>
+            <p class="field-error" id="password-repeat-error"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="check"><input type="checkbox" id="terms" name="terms"> <span data-i18n="register.terms">I understand Üles is a student demo and no real investments are made.</span></label>
+          <p class="field-error" id="terms-error"></p>
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="register-btn" data-i18n="register.submit">Create account</button>
+      </form>
+      <p class="auth-switch"><span data-i18n="register.haveAccount">Already have an account?</span> <a href="login.html" id="login-link" data-i18n="header.login">Log in</a></p>
+    </div>
+  </main>
+</body>
+</html>
