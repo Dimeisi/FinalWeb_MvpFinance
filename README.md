@@ -5,6 +5,43 @@ Fintech platform connecting Kazakhstan's SMEs with private investors through equ
 
 **Building a new equity investment ecosystem for Small and Medium Enterprises (SMEs) in Kazakhstan.**
 
+> **Üles** (Kazakh *үлес*: "a share") is the working name of the platform.
+
+## Project Documents
+
+- [Product Specification](docs/SPEC.md) — brand (name **Üles**, colours), pages for the investor and business sides, payment and certificate flow, database, API, and the graded JavaScript features.
+- [Running and deploying](docs/DEPLOY.md) — run it on your computer, put it online (Render + GitHub Pages).
+
+## Quick start
+
+```bash
+cd server
+cp .env.example .env      # then put your PostgreSQL password in .env
+npm install
+npm run db:setup          # tables + demo data
+npm start                 # http://localhost:3000
+```
+
+Demo accounts (password `demo12345`): `investor@ules.demo`, `business@ules.demo`.
+
+**Stack:** HTML, CSS and vanilla JavaScript in the browser; Node.js + Express + PostgreSQL on the server.
+
+## Midterm 2 features
+
+| Feature | Page | File | Owner |
+|---|---|---|---|
+| R1 · Burger menu | every page | `js/common.js` → `setupBurger` | _TBD_ |
+| R2 · Dark / light theme, saved in localStorage | every page | `js/common.js` → `setupTheme` | _TBD_ |
+| R3 · Company cards from data (fetch + async/await), search, industry filter, "nothing found" | `marketplace.html` | `js/marketplace.js`, `js/cards.js` | _TBD_ |
+| R4 · Form validation (no reload, message per field, success, form cleared; 18+ check) | `register.html` | `js/register.js`, `js/forms.js` | _TBD_ |
+| Sort (raised, valuation, name — both directions) | `marketplace.html` | `js/marketplace.js` → `sortCompanies` | _TBD_ |
+| Favourites: watchlist with header counter, saved in localStorage | `marketplace.html`, header | `js/common.js` → `toggleWatch`, `js/cards.js` | _TBD_ |
+| Calculator: live equity share with the `input` event | `company.html`, `invest.html` | `js/calculator.js` | _TBD_ |
+| Accordion (FAQ) | `about.html`, `business.html` | `js/faq.js` | _TBD_ |
+| Bonus · data loaded with `fetch` + "Loading…" + error message | `marketplace.html` | `js/cards.js` → `loadCompanies` | — |
+
+Extra (not graded): login and registration, PostgreSQL database, demo payment, PDF ownership certificate, business dashboard, English/Russian.
+
 ## About the Project
 
 SME Equity Market Kazakhstan is a fintech platform concept designed to connect small and medium-sized businesses with private investors through equity-based financing.
