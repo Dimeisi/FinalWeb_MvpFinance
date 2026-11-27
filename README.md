@@ -5,6 +5,10 @@ Fintech platform connecting Kazakhstan's SMEs with private investors through equ
 
 **Building a new equity investment ecosystem for Small and Medium Enterprises (SMEs) in Kazakhstan.**
 
+## Project Documents
+
+- [Product Specification](docs/SPEC.md) — brand (name **Üles**, colours), pages for the investor and business sides, payment and certificate flow, database, API, and the graded JavaScript features.
+
 ## About the Project
 
 SME Equity Market Kazakhstan is a fintech platform concept designed to connect small and medium-sized businesses with private investors through equity-based financing.
