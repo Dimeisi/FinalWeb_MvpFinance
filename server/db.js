@@ -1,18 +1,49 @@
-// Creates all tables and fills them with demo data.
-// Run with:  npm run db:setup   (inside the server folder)
-// WARNING: this deletes all existing data and starts fresh.
+// =====================================================================
+// db.js — the connection to PostgreSQL, and the database setup.
+//
+//   npm run db:setup   → creates all tables (schema.sql) and fills them
+//                        with demo data. WARNING: deletes existing data.
+//   server.js          → only uses the shared connection pool.
+//
+// DATABASE_URL (in server/.env) looks like:
+//   postgres://user:password@host:5432/dbname
+// =====================================================================
+
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
-const pool = require('./pool');
+const { Pool, types } = require('pg');
+
+// PostgreSQL BIGINT and NUMERIC arrive as strings by default. Our amounts (₸) fit
+// safely in a JavaScript number, so convert them to make the API easier to use.
+types.setTypeParser(20, (v) => parseInt(v, 10));   // BIGINT
+types.setTypeParser(1700, (v) => parseFloat(v));   // NUMERIC
+
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL is not set. Copy server/.env.example to server/.env and fill it in.');
+  process.exit(1);
+}
+
+// Hosted databases (Render, Neon) require SSL; a local database usually does not.
+const isLocal = /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL);
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: isLocal ? false : { rejectUnauthorized: false },
+});
+
+module.exports = pool;
+
+
+// ---------------------------------------------------------------------
+// Database setup (tables + demo data)
+// ---------------------------------------------------------------------
 
 const DEMO_PASSWORD = 'demo12345';
 
 async function setup() {
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-  const companies = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'companies.json'), 'utf8')
-  );
+  const companies = require('../data/companies.js');   // same list the browser uses
   const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
   const client = await pool.connect();
@@ -79,7 +110,11 @@ async function setup() {
   }
 }
 
-setup().catch((err) => {
-  console.error('Setup failed:', err.message);
-  process.exit(1);
-});
+// "npm run db:setup" runs this file directly → fill the database.
+// server.js only require()s it → just share the pool, do not reset anything.
+if (require.main === module) {
+  setup().catch((err) => {
+    console.error('Setup failed:', err.message);
+    process.exit(1);
+  });
+}

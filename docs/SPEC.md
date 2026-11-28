@@ -216,19 +216,19 @@ Passwords are hashed with bcrypt.
 
 ## 9. Graded JavaScript features (Midterm 2)
 
-Four members × 2 features = 8. Owners to be filled in.
+Four members × 2 features = 8. Each member's code is in one file named after them.
 
-| # | Feature | Where | Owner |
-|---|---|---|---|
-| R1 | Burger menu | every page (`js/common.js`) | _TBD_ |
-| R2 | Dark/light theme saved in `localStorage` | every page (`js/common.js`) | _TBD_ |
-| R3 | Company cards from data + search + filter + "nothing found" | `marketplace.html` | _TBD_ |
-| R4 | Form validation (no reload, message per field, success, clear) — topic check: age 18+, equity 1–49% | `register.html`, `listing-new.html` | _TBD_ |
-| E1 | Sort cards (amount raised, valuation, name — both directions) | `marketplace.html` | _TBD_ |
-| E2 | Watchlist with header counter, saved | `marketplace.html`, header | _TBD_ |
-| E3 | Equity calculator (live `input` event) | `company.html`, `invest.html` | _TBD_ |
-| E4 | Tabs/accordion FAQ | `about.html`, `business.html` | _TBD_ |
-| Bonus | R3 data loaded with `fetch` + `async/await` with "Loading…" and error message | `marketplace.html` | — |
+| # | Feature | Where | File | Owner |
+|---|---|---|---|---|
+| R1 | Burger menu | every page | `js/sabina.js` | Sabina |
+| R2 | Dark/light theme saved in `localStorage` | every page | `js/sabina.js` | Sabina |
+| R3 | Company cards from data + search + filter + "nothing found" | `marketplace.html` | `js/anushervon.js` | Anushervon |
+| E1 | Sort cards (amount raised, valuation, name — both directions) | `marketplace.html` | `js/anushervon.js` | Anushervon |
+| R4 | Form validation (no reload, message per field, success, clear) — topic check: age 18+ | `register.html` | `js/darkhan.js` | Darkhan |
+| E4 | Accordion FAQ | `about.html`, `business.html` | `js/darkhan.js` | Darkhan |
+| E2 | Watchlist with header counter, saved | cards, header, `watchlist.html` | `js/assem.js` | Assem |
+| E3 | Equity calculator (live `input` event) | `company.html`, `invest.html` | `js/assem.js` | Assem |
+| Bonus | R3 data loaded with `fetch` + `async/await` with "Loading…" and error message | `marketplace.html` | `js/anushervon.js` | Anushervon |
 
 Extras not counted for grading: EN/RU language switch, login, payment, PDF certificate.
 
@@ -244,17 +244,19 @@ above each feature, no Console errors, works at 375px and 1280px.
 ├── portfolio.html  watchlist.html  business.html  listing-new.html  dashboard.html
 ├── login.html  register.html  about.html
 ├── css/styles.css
-├── js/
-│   ├── common.js     burger, theme, language, header, auth helpers — every page
-│   ├── i18n.js       EN/RU dictionaries
-│   ├── api.js        fetch wrapper (base URL, token)
-│   └── <page>.js     one file per page
-├── data/companies.json   fallback data for the marketplace
+├── js/               every page loads all five, in this order
+│   ├── translations.js  EN/RU text (shared)
+│   ├── anushervon.js    core (server calls, header, cards) + marketplace, company, invest, payment, portfolio
+│   ├── darkhan.js          forms, login, register, new listing, dashboard, FAQ
+│   ├── sabina.js         burger menu, theme, entry-page numbers
+│   └── assem.js         watchlist, equity calculator
+├── data/companies.js    12 demo companies (browser fallback + database seed)
 ├── images/
 ├── server/           back end (deployed to Render)
-│   ├── index.js  auth.js  validate.js  certificate.js  routes/  fonts/
-│   ├── db/schema.sql  db/setup.js  db/pool.js
-│   └── package.json
+│   ├── server.js     all API routes, login tokens, checks, PDF certificate
+│   ├── db.js         PostgreSQL connection + `npm run db:setup`
+│   ├── schema.sql    tables
+│   └── fonts/  package.json
 └── docs/SPEC.md
 ```
 
@@ -265,7 +267,7 @@ notifications, secondary market (reselling shares).
 
 ## 12. Open items
 
-- [ ] Team members' names and GitHub usernames for the feature table (remind before submission).
+- [x] Team members: Anushervon, Darkhan, Sabina, Assem.
 - [x] Professor confirmed server-side Node packages (express, pg, bcryptjs, jsonwebtoken, pdfkit) are fine.
 - [ ] GitHub Pages enabled on the repository (admin: Dimeisi).
 - [ ] Each member makes 3+ JavaScript commits from their own account.

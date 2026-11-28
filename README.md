@@ -9,38 +9,53 @@ Fintech platform connecting Kazakhstan's SMEs with private investors through equ
 
 ## Project Documents
 
-- [Product Specification](docs/SPEC.md) — brand (name **Üles**, colours), pages for the investor and business sides, payment and certificate flow, database, API, and the graded JavaScript features.
-- [Running and deploying](docs/DEPLOY.md) — run it on your computer, put it online (Render + GitHub Pages).
-
-## Quick start
-
-```bash
-cd server
-cp .env.example .env      # then put your PostgreSQL password in .env
-npm install
-npm run db:setup          # tables + demo data
-npm start                 # http://localhost:3000
-```
-
-Demo accounts (password `demo12345`): `investor@ules.demo`, `business@ules.demo`.
+- [Product Specification](docs/SPEC.md): brand (name **Üles**, colours), pages for the investor and business sides, payment and certificate flow, database, API, and the graded JavaScript features.
 
 **Stack:** HTML, CSS and vanilla JavaScript in the browser; Node.js + Express + PostgreSQL on the server.
 
-## Midterm 2 features
+## Team and graded features
 
-| Feature | Page | File | Owner |
+Each member's JavaScript is in **one file named after them**. Every page loads all of them.
+
+| Member | File | Graded features | Also in the file |
 |---|---|---|---|
-| R1 · Burger menu | every page | `js/common.js` → `setupBurger` | _TBD_ |
-| R2 · Dark / light theme, saved in localStorage | every page | `js/common.js` → `setupTheme` | _TBD_ |
-| R3 · Company cards from data (fetch + async/await), search, industry filter, "nothing found" | `marketplace.html` | `js/marketplace.js`, `js/cards.js` | _TBD_ |
-| R4 · Form validation (no reload, message per field, success, form cleared; 18+ check) | `register.html` | `js/register.js`, `js/forms.js` | _TBD_ |
-| Sort (raised, valuation, name — both directions) | `marketplace.html` | `js/marketplace.js` → `sortCompanies` | _TBD_ |
-| Favourites: watchlist with header counter, saved in localStorage | `marketplace.html`, header | `js/common.js` → `toggleWatch`, `js/cards.js` | _TBD_ |
-| Calculator: live equity share with the `input` event | `company.html`, `invest.html` | `js/calculator.js` | _TBD_ |
-| Accordion (FAQ) | `about.html`, `business.html` | `js/faq.js` | _TBD_ |
-| Bonus · data loaded with `fetch` + "Loading…" + error message | `marketplace.html` | `js/cards.js` → `loadCompanies` | — |
+| Anushervon | `js/anushervon.js` | R3 · company cards from data (fetch + async/await), search, industry filter, "nothing found" · Sort · Bonus: Loading + error message | server calls, header/footer, company, invest, payment, portfolio pages |
+| Darkhan | `js/darkhan.js` | R4 · registration form validation (no reload, message per field, success, form cleared, 18+) · Accordion FAQ | login, new listing form, business dashboard |
+| Sabina | `js/sabina.js` | R1 · burger menu · R2 · dark/light theme saved in localStorage | entry-page numbers |
+| Assem | `js/assem.js` | Favourites · watchlist with header counter, saved in localStorage · Calculator · live equity share (`input` event) | — |
 
-Extra (not graded): login and registration, PostgreSQL database, demo payment, PDF ownership certificate, business dashboard, English/Russian.
+Shared: `js/translations.js` (English/Russian text), `data/companies.js` (12 demo companies), `css/styles.css`.
+
+## Run it on your computer
+
+You need Node.js 22+ and PostgreSQL.
+
+1. **Create the database** (once), in pgAdmin (right-click *Databases → Create → Database…*, name `ules`) or in Terminal:
+   ```bash
+   /Library/PostgreSQL/18/bin/createdb -U postgres -h localhost ules
+   ```
+2. **Create `server/.env`** (once): copy `server/.env.example` to `server/.env`, replace `YOUR_PASSWORD` with your PostgreSQL password and `JWT_SECRET` with any long random text. `.env` is ignored by git, so the password never reaches GitHub.
+3. **Install, fill the database, start:**
+   ```bash
+   cd server
+   npm install
+   npm run db:setup     # tables + 12 demo companies (deletes old data!)
+   npm start
+   ```
+4. Open **http://localhost:3000**. Demo accounts (password `demo12345`): `investor@ules.demo`, `business@ules.demo` (owns Bilim Lab).
+
+Opening an HTML file by double-click also works for browsing: the marketplace then shows the demo companies from `data/companies.js`. Logging in and investing need the server.
+
+## Put it online
+
+**Server + database (Render, free).** Sign in at [render.com](https://render.com) with GitHub → **New → Blueprint** → this repository, branch `main`. Render reads `render.yaml` and creates `ules-api` and `ules-db`. Fill the database once from your computer: copy **ules-db → Connect → External Database URL**, then
+```bash
+cd server
+DATABASE_URL="paste-the-external-url-here" npm run db:setup
+```
+If the service address is not `https://ules-api.onrender.com`, change `RENDER_URL` at the top of `js/anushervon.js`. The free server sleeps after ~15 minutes and needs 30–50 seconds to wake up, so open the site a minute before the defense. The free database expires after 30 days.
+
+**Website (GitHub Pages).** Repository admin only: **Settings → Pages → Deploy from a branch → `main` / root → Save**. The site appears at `https://dimeisi.github.io/FinalWeb_MvpFinance/`.
 
 ## About the Project
 

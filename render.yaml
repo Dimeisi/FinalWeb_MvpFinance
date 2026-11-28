@@ -1,5 +1,5 @@
 # Render Blueprint: creates the Üles API server and its PostgreSQL database.
-# On render.com: New → Blueprint → choose this repository. See docs/DEPLOY.md.
+# On render.com: New → Blueprint → choose this repository. See README.md.
 services:
   - type: web
     name: ules-api

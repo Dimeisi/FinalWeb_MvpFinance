@@ -1,4 +1,12 @@
-[
+// =====================================================================
+// companies.js — the 12 demo companies (fictional).
+// 1) The browser uses this list when the server is not running, so the
+//    marketplace still shows businesses (works even when the HTML file is
+//    opened by double-click, where fetch() of a local file is blocked).
+// 2) The server copies this list into PostgreSQL in `npm run db:setup`.
+// =====================================================================
+
+const SAMPLE_COMPANIES = [
   {
     "id": 1,
     "name": "Dastarkhan Kitchen",
@@ -251,4 +259,7 @@
     "featured": false,
     "created_at": "2026-07-25"
   }
-]
+];
+
+// Lets Node.js (server/db.js) read the same list. Browsers skip this line.
+if (typeof module !== 'undefined') module.exports = SAMPLE_COMPANIES;

@@ -1,5 +1,5 @@
 // =====================================================================
-// i18n.js — English and Russian text
+// translations.js — English and Russian text (shared by the whole team)
 // HTML elements with data-i18n="key" get their text from here.
 // JavaScript uses t('key') for text it creates.
 // The chosen language is saved in localStorage.
