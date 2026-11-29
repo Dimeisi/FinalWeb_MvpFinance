@@ -6,19 +6,19 @@
 
 /* ---------- 1. Design tokens ---------- */
 :root {
-  --ink: #1C2B2D;
-  --ochre: #C08A2E;
-  --ochre-deep: #87601C;      /* ochre dark enough for text on light backgrounds */
-  --felt: #F3EFE6;
+  --ink: #17283E;
+  --ochre: #155B4B;
+  --ochre-deep: #0E765E;      /* ochre dark enough for text on light backgrounds */
+  --felt: #F5F8FC;
 
   --bg: var(--felt);
-  --surface: #FBF9F4;         /* cards, panels */
-  --surface-2: #EAE4D7;       /* inputs on hover, table heads */
+  --surface: #FFFFFF;         /* cards, panels */
+  --surface-2: #F0F4F8;       /* inputs on hover, table heads */
   --text: var(--ink);
-  --muted: #5B6869;
-  --line: #D8CFBE;
-  --link: var(--ochre-deep);
-  --on-ochre: var(--ink);
+  --muted: #718096;
+  --line: #DFE6EE;
+  --link: #0F725A;
+  --on-ochre: #FFFFFF;
 
   /* status colours — not brand colours */
   --raising: #2F7D4F;
@@ -151,7 +151,7 @@ main { min-height: calc(100vh - var(--header-h) - 160px); }
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 .btn-primary { background: var(--ochre); color: var(--on-ochre); }
-.btn-primary:hover { background: #AD7B24; }
+.btn-primary:hover { background: #104B3E; }
 .btn-ink { background: var(--text); color: var(--bg); }
 .btn-ink:hover { opacity: 0.88; }
 .btn-outline { background: transparent; color: var(--text); border-color: var(--line); }
@@ -246,7 +246,7 @@ main { min-height: calc(100vh - var(--header-h) - 160px); }
 .main-nav li a:hover,
 .main-nav li a[aria-current="page"] { border-bottom-color: var(--ochre); }
 
-.header-tools { display: flex; align-items: center; gap: 6px; }
+.header-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 
 .icon-btn {
   position: relative;
@@ -783,3 +783,47 @@ td.num, th.num { text-align: right; }
 
 /* ---------- 15. Loading ---------- */
 .loading { padding: 48px 0; color: var(--muted); text-align: center; }
+
+/* Vertical dropdown navigation */
+.header-inner { position: relative; }
+.burger { display: inline-flex; }
+.main-nav {
+  position: absolute;
+  inset: auto 0 auto auto;
+  top: 100%;
+  z-index: 55;
+  display: none;
+  width: min(280px, calc(100vw - 32px));
+  flex: none;
+  margin: 0;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: 0 12px 28px rgba(28, 43, 45, 0.14);
+}
+.main-nav.open { display: block; }
+.main-nav ul { display: flex; flex-direction: column; gap: 4px; }
+.main-nav li a {
+  display: block;
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.main-nav .side-switch { display: none; }
+@media (max-width: 960px) {
+  .main-nav .side-switch { display: inline-flex; margin-top: 12px; }
+}
+
+/* White Ortaq visual theme */
+.site-header, .site-footer { background: var(--surface); }
+.main-nav { background: var(--surface); }
+.side-switch a[aria-current="true"] { background: var(--ochre); color: #fff; }
+.entry-invest { background: var(--surface); color: var(--text); }
+.entry-invest .entry-lead { color: var(--muted); }
+.entry-invest .btn-outline { color: var(--text); border-color: var(--line); }
+.entry-invest .btn-outline:hover { border-color: var(--text); }
+.band-ink { background: var(--surface); color: var(--text); border-top: 1px solid var(--line); }
+.band-ink p, .band-ink .steps p { color: var(--muted); }
+.brand { display: inline-flex; align-items: center; }
+.brand-logo { display: block; width: 190px; height: 48px; object-fit: contain; }
+@media (max-width: 520px) { .brand-logo { width: 132px; height: 38px; } }
