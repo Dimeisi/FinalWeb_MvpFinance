@@ -74,7 +74,7 @@ function renderHeader() {
   header.className = 'site-header';
   header.innerHTML = `
     <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="Üles — ${t('nav.home')}"><span class="brand-u">U</span>les</a>
+      <a class="brand" href="index.html" aria-label="ORTAQ"><img class="brand-logo" src="images/ortaq-logo.png" alt="ORTAQ"></a>
       <div class="header-side-switch">${sideSwitchHTML(side)}</div>
       <nav class="main-nav" id="main-nav" aria-label="${t('nav.mainLabel')}">
         <ul>${links}</ul>
@@ -101,7 +101,7 @@ function renderFooter() {
     <div class="container">
       <div class="footer-inner">
         <div class="footer-about">
-          <a class="brand" href="index.html"><span class="brand-u">U</span>les</a>
+          <a class="brand" href="index.html"><img class="brand-logo" src="images/ortaq-logo.png" alt="ORTAQ"></a>
           <p data-i18n="footer.about">${t('footer.about')}</p>
         </div>
         <div>

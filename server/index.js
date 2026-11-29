@@ -38,8 +38,10 @@ for (const dir of ['css', 'js', 'data', 'images']) {
 const pages = fs.readdirSync(SITE).filter((f) => f.endsWith('.html'));
 app.get('/', (req, res) => res.sendFile(path.join(SITE, 'index.html')));
 app.get('/:page', (req, res, next) => {
-  if (!pages.includes(req.params.page)) return next();
-  res.sendFile(path.join(SITE, req.params.page));
+  // Accept both /marketplace.html and /marketplace for page links and login redirects.
+  const page = req.params.page.endsWith('.html') ? req.params.page : `${req.params.page}.html`;
+  if (!pages.includes(page)) return next();
+  res.sendFile(path.join(SITE, page));
 });
 
 // Anything that throws ends up here instead of crashing the server
