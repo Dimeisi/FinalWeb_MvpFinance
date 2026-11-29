@@ -207,9 +207,46 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 app.get('/api/auth/me', requireAuth(), async (req, res) => {
-  const result = await pool.query(`SELECT ${PUBLIC_USER} FROM users WHERE id = $1`, [req.user.id]);
+  const result = await pool.query(`SELECT ${PUBLIC_USER}, birth_date FROM users WHERE id = $1`, [req.user.id]);
   if (result.rowCount === 0) return res.status(404).json({ error: 'Account not found.' });
   res.json({ user: result.rows[0] });
+});
+
+// PUT /api/auth/me — profile page: change name, phone, date of birth
+// (the email is the login, so it stays the same)
+app.put('/api/auth/me', requireAuth(), async (req, res) => {
+  const current = await pool.query('SELECT role, email FROM users WHERE id = $1', [req.user.id]);
+  if (current.rowCount === 0) return res.status(404).json({ error: 'Account not found.' });
+
+  // Reuse the registration checks; role, email and password are not changed here
+  const { data, errors } = validateRegistration({
+    ...req.body, role: current.rows[0].role, email: current.rows[0].email, password: 'unchanged',
+  });
+  if (Object.keys(errors).length > 0) return res.status(400).json({ error: 'Check the form.', fields: errors });
+
+  const result = await pool.query(
+    `UPDATE users SET full_name = $2, phone = $3, birth_date = $4 WHERE id = $1
+     RETURNING ${PUBLIC_USER}, birth_date`,
+    [req.user.id, data.full_name, data.phone, data.birth_date]
+  );
+  res.json({ user: result.rows[0] });
+});
+
+// PUT /api/auth/password  { current_password, new_password }
+app.put('/api/auth/password', requireAuth(), async (req, res) => {
+  const current = String(req.body.current_password || '');
+  const next = String(req.body.new_password || '');
+  const result = await pool.query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
+  if (result.rowCount === 0) return res.status(404).json({ error: 'Account not found.' });
+
+  if (!(await bcrypt.compare(current, result.rows[0].password_hash))) {
+    return res.status(400).json({ error: 'Check the form.', fields: { current_password: 'The current password is wrong.' } });
+  }
+  if (next.length < 8) {
+    return res.status(400).json({ error: 'Check the form.', fields: { new_password: 'Use at least 8 characters.' } });
+  }
+  await pool.query('UPDATE users SET password_hash = $2 WHERE id = $1', [req.user.id, await bcrypt.hash(next, 10)]);
+  res.json({ ok: true });
 });
 
 
@@ -310,6 +347,31 @@ app.post('/api/companies', businessOnly, async (req, res) => {
   res.status(201).json({ company: result.rows[0] });
 });
 
+// PUT /api/companies/mine — the business edits the description of its listing.
+// Money terms (goal, valuation, minimum) stay fixed, because investors
+// already bought shares at those terms.
+app.put('/api/companies/mine', businessOnly, async (req, res) => {
+  const found = await pool.query('SELECT * FROM companies WHERE owner_id = $1', [req.user.id]);
+  if (found.rowCount === 0) return res.status(404).json({ error: 'You do not have a listing yet.' });
+  const company = found.rows[0];
+
+  const editable = ['name', 'industry', 'city', 'stage', 'tagline', 'description', 'use_of_funds', 'founded', 'employees'];
+  const merged = { ...company };
+  for (const key of editable) if (key in req.body) merged[key] = req.body[key];
+
+  const { data, errors } = validateListing(merged);
+  if (Object.keys(errors).length > 0) return res.status(400).json({ error: 'Check the form.', fields: errors });
+
+  const result = await pool.query(
+    `UPDATE companies SET name = $2, industry = $3, city = $4, stage = $5, tagline = $6, description = $7,
+       use_of_funds = $8, founded = $9, employees = $10
+     WHERE id = $1 RETURNING *`,
+    [company.id, data.name, data.industry, data.city, data.stage, data.tagline, data.description,
+      data.use_of_funds, data.founded, data.employees]
+  );
+  res.json({ company: result.rows[0] });
+});
+
 // GET /api/dashboard — the business's own listing and who invested in it
 app.get('/api/dashboard', businessOnly, async (req, res) => {
   await approvePending();
@@ -317,7 +379,7 @@ app.get('/api/dashboard', businessOnly, async (req, res) => {
   if (company.rowCount === 0) return res.json({ company: null, investments: [] });
 
   const investments = await pool.query(
-    `SELECT i.id, i.amount, i.equity_pct, i.paid_at, u.full_name
+    `SELECT i.id, i.amount, i.equity_pct, i.paid_at, u.full_name, u.phone, u.email
      FROM investments i JOIN users u ON u.id = i.investor_id
      WHERE i.company_id = $1 AND i.status = 'paid'
      ORDER BY i.paid_at DESC`,
@@ -427,8 +489,11 @@ app.post('/api/payments/confirm', investorOnly, async (req, res) => {
 app.get('/api/investments', investorOnly, async (req, res) => {
   const result = await pool.query(
     `SELECT i.id, i.amount, i.equity_pct, i.status, i.payment_ref, i.certificate_no, i.created_at, i.paid_at,
-            c.id AS company_id, c.name AS company_name, c.industry, c.city, c.cover, c.status AS company_status
-     FROM investments i JOIN companies c ON c.id = i.company_id
+            c.id AS company_id, c.name AS company_name, c.industry, c.city, c.cover, c.status AS company_status,
+            o.phone AS company_phone, o.email AS company_email
+     FROM investments i
+     JOIN companies c ON c.id = i.company_id
+     JOIN users o ON o.id = c.owner_id
      WHERE i.investor_id = $1 AND i.status <> 'failed'
      ORDER BY i.created_at DESC`,
     [req.user.id]

@@ -26,7 +26,8 @@ const SAMPLE_COMPANIES = [
     "employees": 46,
     "cover": "wheat",
     "featured": true,
-    "created_at": "2026-10-02"
+    "created_at": "2026-10-02",
+    "closes_at": "2027-01-15"
   },
   {
     "id": 2,
@@ -47,7 +48,8 @@ const SAMPLE_COMPANIES = [
     "employees": 31,
     "cover": "sage",
     "featured": true,
-    "created_at": "2026-09-18"
+    "created_at": "2026-09-18",
+    "closes_at": "2026-12-20"
   },
   {
     "id": 3,
@@ -68,7 +70,8 @@ const SAMPLE_COMPANIES = [
     "employees": 18,
     "cover": "slate",
     "featured": false,
-    "created_at": "2026-11-04"
+    "created_at": "2026-11-04",
+    "closes_at": "2027-02-10"
   },
   {
     "id": 4,
@@ -89,7 +92,8 @@ const SAMPLE_COMPANIES = [
     "employees": 14,
     "cover": "clay",
     "featured": false,
-    "created_at": "2026-11-12"
+    "created_at": "2026-11-12",
+    "closes_at": "2027-02-20"
   },
   {
     "id": 5,
@@ -110,7 +114,8 @@ const SAMPLE_COMPANIES = [
     "employees": 58,
     "cover": "plum",
     "featured": true,
-    "created_at": "2026-10-20"
+    "created_at": "2026-10-20",
+    "closes_at": "2027-01-25"
   },
   {
     "id": 6,
@@ -131,7 +136,8 @@ const SAMPLE_COMPANIES = [
     "employees": 9,
     "cover": "clay",
     "featured": false,
-    "created_at": "2026-10-28"
+    "created_at": "2026-10-28",
+    "closes_at": "2027-01-31"
   },
   {
     "id": 7,
@@ -152,7 +158,8 @@ const SAMPLE_COMPANIES = [
     "employees": 64,
     "cover": "moss",
     "featured": false,
-    "created_at": "2026-10-09"
+    "created_at": "2026-10-09",
+    "closes_at": "2027-01-08"
   },
   {
     "id": 8,
@@ -173,7 +180,8 @@ const SAMPLE_COMPANIES = [
     "employees": 12,
     "cover": "slate",
     "featured": true,
-    "created_at": "2026-09-30"
+    "created_at": "2026-09-30",
+    "closes_at": "2026-12-31"
   },
   {
     "id": 9,
@@ -194,7 +202,8 @@ const SAMPLE_COMPANIES = [
     "employees": 37,
     "cover": "wheat",
     "featured": false,
-    "created_at": "2026-11-15"
+    "created_at": "2026-11-15",
+    "closes_at": "2027-02-28"
   },
   {
     "id": 10,
@@ -215,7 +224,8 @@ const SAMPLE_COMPANIES = [
     "employees": 41,
     "cover": "sage",
     "featured": false,
-    "created_at": "2026-08-14"
+    "created_at": "2026-08-14",
+    "closes_at": "2026-10-14"
   },
   {
     "id": 11,
@@ -236,7 +246,8 @@ const SAMPLE_COMPANIES = [
     "employees": 11,
     "cover": "plum",
     "featured": false,
-    "created_at": "2026-11-20"
+    "created_at": "2026-11-20",
+    "closes_at": "2027-03-05"
   },
   {
     "id": 12,
@@ -257,7 +268,8 @@ const SAMPLE_COMPANIES = [
     "employees": 73,
     "cover": "moss",
     "featured": false,
-    "created_at": "2026-07-25"
+    "created_at": "2026-07-25",
+    "closes_at": "2026-09-25"
   }
 ];
 

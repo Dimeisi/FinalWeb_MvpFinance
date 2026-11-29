@@ -7,7 +7,7 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/translations.js" defer></script>
   <script src="data/companies.js" defer></script>
@@ -16,7 +16,7 @@
   <script src="js/sabina.js" defer></script>
   <script src="js/assem.js" defer></script>
 </head>
-<body data-side="investor">
+<body>
   <main>
     <div class="container">
       <p class="loading" id="loading" data-i18n="common.loading">Loading…</p>
@@ -37,34 +37,52 @@
 
         <div class="company-layout">
           <div>
-            <section>
+            <!-- Tabs: one panel is visible at a time -->
+            <div class="tabs" role="tablist" aria-label="Company details">
+              <button class="tab" type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-i18n="tabs.overview">Overview</button>
+              <button class="tab" type="button" role="tab" id="tab-terms" aria-controls="panel-terms" aria-selected="false" data-i18n="tabs.terms">Terms</button>
+              <button class="tab" type="button" role="tab" id="tab-risks" aria-controls="panel-risks" aria-selected="false" data-i18n="tabs.risks">Risks</button>
+            </div>
+
+            <section class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
               <h2 data-i18n="company.about">About the business</h2>
               <p id="c-description"></p>
-            </section>
-            <section>
               <h2 data-i18n="company.funds">What the money is for</h2>
               <p id="c-funds"></p>
-            </section>
-            <section>
-              <h2 data-i18n="company.facts">Key facts</h2>
               <dl class="facts">
-                <div><dt data-i18n="card.valuation">Valuation</dt><dd id="c-valuation"></dd></div>
-                <div><dt data-i18n="card.equity">Equity offered</dt><dd id="c-equity"></dd></div>
-                <div><dt data-i18n="card.min">Minimum</dt><dd id="c-min"></dd></div>
                 <div><dt data-i18n="company.stage">Stage</dt><dd id="c-stage"></dd></div>
                 <div><dt data-i18n="company.founded">Founded</dt><dd id="c-founded"></dd></div>
                 <div><dt data-i18n="company.employees">Employees</dt><dd id="c-employees"></dd></div>
               </dl>
             </section>
-            <section>
+
+            <section class="tab-panel hidden" id="panel-terms" role="tabpanel" aria-labelledby="tab-terms">
+              <h2 data-i18n="tabs.termsTitle">Terms of this round</h2>
+              <dl class="facts">
+                <div><dt data-i18n="company.goalLabel">Funding goal</dt><dd id="c-goal-full"></dd></div>
+                <div><dt data-i18n="card.valuation">Valuation</dt><dd id="c-valuation"></dd></div>
+                <div><dt data-i18n="card.equity">Equity offered</dt><dd id="c-equity"></dd></div>
+                <div><dt data-i18n="card.min">Minimum</dt><dd id="c-min"></dd></div>
+                <div><dt data-i18n="company.closes">Round closes</dt><dd id="c-closes"></dd></div>
+                <div><dt data-i18n="company.instrument">Instrument</dt><dd data-i18n="company.instrumentValue">Ordinary shares</dd></div>
+              </dl>
+            </section>
+
+            <section class="tab-panel hidden" id="panel-risks" role="tabpanel" aria-labelledby="tab-risks">
               <h2 data-i18n="company.risks">Risks</h2>
               <p data-i18n="company.risksText">Small private companies can fail, and shares in them are hard to sell. Invest only money you can afford to lose, and spread it across several businesses.</p>
+              <ul class="risk-list">
+                <li data-i18n="risk.1">You may lose some or all of the money you invest.</li>
+                <li data-i18n="risk.2">Shares in private companies are hard to sell before the company is bought or lists.</li>
+                <li data-i18n="risk.3">Dividends are rare: most small companies reinvest their profit.</li>
+                <li data-i18n="risk.4">Your share can shrink if the company raises more money later.</li>
+              </ul>
             </section>
           </div>
 
           <aside class="company-aside">
             <div class="panel panel-funding">
-              <p id="c-status"></p>
+              <p class="panel-top"><span id="c-status"></span><span class="days" id="c-days"></span></p>
               <div class="big" id="c-raised"></div>
               <p id="c-goal"></p>
               <div id="c-bar"></div>
@@ -90,6 +108,13 @@
             </div>
           </aside>
         </div>
+        <section class="band-tight">
+          <div class="section-head">
+            <h2 data-i18n="company.similar">Similar businesses</h2>
+            <a href="marketplace.html" data-i18n="home.seeAll">See all businesses</a>
+          </div>
+          <div class="card-grid" id="similar"></div>
+        </section>
       </article>
     </div>
   </main>

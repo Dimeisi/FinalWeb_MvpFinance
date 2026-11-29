@@ -18,6 +18,7 @@ const { Pool, types } = require('pg');
 // safely in a JavaScript number, so convert them to make the API easier to use.
 types.setTypeParser(20, (v) => parseInt(v, 10));   // BIGINT
 types.setTypeParser(1700, (v) => parseFloat(v));   // NUMERIC
+types.setTypeParser(1082, (v) => v);                // DATE stays "2027-01-15" (no time zone shift)
 
 if (!process.env.DATABASE_URL) {
   console.error('DATABASE_URL is not set. Copy server/.env.example to server/.env and fill it in.');
@@ -72,12 +73,12 @@ async function setup() {
       const row = await client.query(
         `INSERT INTO companies (owner_id, name, industry, city, stage, tagline, description,
            use_of_funds, funding_goal, valuation, min_investment, raised, investors, founded,
-           employees, cover, featured, status, created_at, approved_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$19)
+           employees, cover, featured, status, created_at, approved_at, closes_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$19,$20)
          RETURNING id`,
         [owner.rows[0].id, c.name, c.industry, c.city, c.stage, c.tagline, c.description,
           c.use_of_funds, c.funding_goal, c.valuation, c.min_investment, c.raised, c.investors,
-          c.founded, c.employees, c.cover, c.featured, c.status, c.created_at]
+          c.founded, c.employees, c.cover, c.featured, c.status, c.created_at, c.closes_at]
       );
       companyIds[c.id] = { id: row.rows[0].id, valuation: c.valuation };
     }

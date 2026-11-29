@@ -15,14 +15,14 @@ Fintech platform connecting Kazakhstan's SMEs with private investors through equ
 
 ## Team and graded features
 
-Each member's JavaScript is in **one file named after them**. Every page loads all of them.
+Each member's JavaScript is in **one file named after them**. Every page loads all of them. Each member owns one required feature (R1–R4) and one extra.
 
-| Member | File | Graded features | Also in the file |
-|---|---|---|---|
-| Anushervon | `js/anushervon.js` | R3 · company cards from data (fetch + async/await), search, industry filter, "nothing found" · Sort · Bonus: Loading + error message | server calls, header/footer, company, invest, payment, portfolio pages |
-| Darkhan | `js/darkhan.js` | R4 · registration form validation (no reload, message per field, success, form cleared, 18+) · Accordion FAQ | login, new listing form, business dashboard |
-| Sabina | `js/sabina.js` | R1 · burger menu · R2 · dark/light theme saved in localStorage | entry-page numbers |
-| Assem | `js/assem.js` | Favourites · watchlist with header counter, saved in localStorage · Calculator · live equity share (`input` event) | — |
+| Member | File | Required | Extra | Also in the file |
+|---|---|---|---|---|
+| Anushervon | `js/anushervon.js` | R3 · company cards from data (fetch + async/await), search, industry filter, "nothing found" (+ bonus: Loading + error) | Sort | server calls, header with role-based menu, footer, cards, bar-chart helper, marketplace, company page (+ similar businesses), portfolio (+ chart, contacts), raise page planner |
+| Darkhan | `js/darkhan.js` | R4 · registration form validation (no reload, message per field, success, form cleared, 18+) | Equity calculator (live `input` event) | form helpers, login, sign-up step 1, new listing, dashboard (+ chart, investor contacts), invest, demo payment, certificate download, profile page |
+| Sabina | `js/sabina.js` | R1 · burger menu | Favourites · watchlist for logged-in investors, header counter, saved in localStorage | home page industry chart |
+| Assem | `js/assem.js` | R2 · dark/light theme saved in localStorage | Tabs (company page) + FAQ accordion | scroll animations, EN/RU language switch, home page |
 
 Shared: `js/translations.js` (English/Russian text), `data/companies.js` (12 demo companies), `css/styles.css`.
 

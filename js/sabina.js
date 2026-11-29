@@ -2,14 +2,22 @@
 // sabina.js — owner: Sabina
 //
 // Graded features:
-//   R1 · Burger menu: on phones the ☰ button opens and closes the menu
-//   R2 · Dark / light theme, remembered in localStorage
+//   R1         · Burger menu: on phones the ☰ button opens and closes
+//                the menu
+//   Favourites · Watchlist for logged-in investors: the ♡ button on each
+//                card saves the company in localStorage (one list per
+//                account); the header shows how many are saved;
+//                watchlist.html lists them. Guests are sent to log in.
 //
-// Also: the live numbers on the entry page (index.html).
+// Also: the "Where the money goes" chart on the home page.
 // The header itself (with the buttons) is built in anushervon.js.
 // =====================================================================
 
-const THEME_KEY = 'ules-theme';
+const WATCH_KEY = 'ules-watchlist';   // + the user's id, e.g. "ules-watchlist-7"
+
+// Icons for the burger button (the ICONS object is created in anushervon.js)
+ICONS.menu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+ICONS.close = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
 
 // ---------------------------------------------------------------------
@@ -42,59 +50,152 @@ function setupBurger() {
 
 
 // ---------------------------------------------------------------------
-// R2 · Dark / light theme
-// Toggles the class "dark" on <body> and saves the choice in
-// localStorage, so every page and every reload uses it.
+// Favourites · who may save
+// Only investors have a watchlist. A guest who clicks ♡ goes to the
+// login page and comes back here afterwards. Returns true if allowed.
 // ---------------------------------------------------------------------
-function applyTheme(theme) {
-  document.body.classList.toggle('dark', theme === 'dark');
-  const button = document.getElementById('theme-toggle');
-  button.innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
+function canWatch() {
+  const role = getRole();
+  if (role === 'guest') {
+    location.href = `login.html?next=${encodeURIComponent(currentPage() + location.search)}`;
+  }
+  return role === 'investor';
 }
 
-function setupTheme() {
-  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+// ---------------------------------------------------------------------
+// Favourites · storage
+// Each investor has their own list: an array of company ids, saved as
+// text in localStorage under "ules-watchlist-<user id>", e.g. "[3,8]".
+// ---------------------------------------------------------------------
+function watchKey() {
+  const user = getUser();
+  return user ? `${WATCH_KEY}-${user.id}` : null;
+}
 
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    const next = document.body.classList.contains('dark') ? 'light' : 'dark';
-    localStorage.setItem(THEME_KEY, next);   // saved as the string "dark" or "light"
-    applyTheme(next);
-  });
+function getWatchlist() {
+  const key = watchKey();
+  const saved = key ? localStorage.getItem(key) : null;
+  return saved ? JSON.parse(saved) : [];
+}
+
+function isWatched(id) {
+  return getWatchlist().includes(id);
+}
+
+// Adds the company if it is not saved yet, removes it if it is. Returns the new state.
+function toggleWatch(id) {
+  let list = getWatchlist();
+  const watched = list.includes(id);
+  list = watched ? list.filter((savedId) => savedId !== id) : [...list, id];
+  localStorage.setItem(watchKey(), JSON.stringify(list));
+  updateWatchCount();
+  return !watched;
+}
+
+// The small number on the ♡ icon in the header
+function updateWatchCount() {
+  const badge = document.getElementById('watch-count');
+  const count = getWatchlist().length;
+  badge.textContent = count;
+  badge.classList.toggle('hidden', count === 0);
 }
 
 
 // ---------------------------------------------------------------------
-// Entry page: live platform numbers.
-// Loaded from the server; if it is off, counted from the demo list.
+// Favourites · the ♡ button on every company card
+// onChange is called after a click (the watchlist page uses it to
+// remove the card from the list).
 // ---------------------------------------------------------------------
-function initEntryPage() {
-  let stats = null;
+function createSaveButton(company, onChange) {
+  const button = el('button', 'save-btn');
+  button.type = 'button';
+  if (getRole() === 'business') button.classList.add('hidden');   // businesses do not save companies
+  button.innerHTML = ICONS.heart;   // our own icon, not user text
 
-  function showStats() {
-    document.getElementById('stat-raising').textContent = stats.raising;
-    document.getElementById('stat-investors').textContent = stats.investors.toLocaleString(locale());
-    document.getElementById('stat-raised').textContent = moneyShort(stats.total_raised);
+  function refresh() {
+    const saved = isWatched(company.id);
+    button.setAttribute('aria-pressed', String(saved));
+    button.setAttribute('aria-label', `${t(saved ? 'card.unsave' : 'card.save')}: ${company.name}`);
   }
 
-  async function loadStats() {
-    try {
-      stats = await api('/api/stats');
-    } catch {
-      stats = {
-        raising: SAMPLE_COMPANIES.filter((c) => c.status === 'raising').length,
-        investors: SAMPLE_COMPANIES.reduce((sum, c) => sum + c.investors, 0),
-        total_raised: SAMPLE_COMPANIES.reduce((sum, c) => sum + c.raised, 0),
-      };
+  button.addEventListener('click', () => {
+    if (!canWatch()) return;
+    toggleWatch(company.id);
+    refresh();
+    if (onChange) onChange();
+  });
+  refresh();
+  return button;
+}
+
+
+// ---------------------------------------------------------------------
+// Favourites · watchlist.html shows the saved companies
+// ---------------------------------------------------------------------
+function initWatchlistPage() {
+  let allCompanies = [];
+  const cardsBox = document.getElementById('cards');
+
+  function renderWatchlist() {
+    const saved = getWatchlist();
+    const companies = allCompanies.filter((company) => saved.includes(company.id));
+    cardsBox.replaceChildren();
+
+    if (companies.length === 0) {
+      const empty = el('div', 'empty');
+      empty.append(el('p', '', t('watch.empty')));
+      const link = el('a', 'btn btn-primary', t('home.ctaInvest'));
+      link.href = 'marketplace.html';
+      empty.append(link);
+      cardsBox.append(empty);
+      return;
     }
-    showStats();
+
+    // When a heart is clicked here, the list is drawn again without that card
+    companies.forEach((company) => cardsBox.append(renderCompanyCard(company, renderWatchlist)));
   }
 
-  // Numbers are written differently in Russian, so redraw on language change
+  async function load() {
+    if (!requireUser('investor')) return;   // the watchlist needs an investor account
+    allCompanies = (await loadCompanies()).companies;
+    renderWatchlist();
+  }
+
   document.addEventListener('languagechange', () => {
-    if (stats) showStats();
+    if (allCompanies.length > 0) renderWatchlist();
   });
 
-  loadStats();
+  load();
+}
+
+
+// ---------------------------------------------------------------------
+// Home page chart: money raised in each industry, biggest first.
+// renderBarChart (anushervon.js) draws the bars.
+// ---------------------------------------------------------------------
+function initIndustryChart() {
+  let companies = [];
+
+  function drawChart() {
+    const totals = {};
+    companies.forEach((c) => { totals[c.industry] = (totals[c.industry] || 0) + c.raised; });
+    const rows = Object.entries(totals)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([industry, raised]) => ({ label: t(`industry.${industry}`), value: raised, text: moneyShort(raised) }));
+    renderBarChart(document.getElementById('industry-chart'), rows);
+  }
+
+  async function load() {
+    companies = (await loadCompanies()).companies;
+    drawChart();
+  }
+
+  document.addEventListener('languagechange', () => {
+    if (companies.length > 0) drawChart();
+  });
+
+  load();
 }
 
 
@@ -103,6 +204,7 @@ function initEntryPage() {
 // ---------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
   setupBurger();
-  setupTheme();
-  if (currentPage() === 'index.html') initEntryPage();
+  updateWatchCount();
+  if (currentPage() === 'watchlist.html') initWatchlistPage();
+  if (currentPage() === 'index.html') initIndustryChart();
 });

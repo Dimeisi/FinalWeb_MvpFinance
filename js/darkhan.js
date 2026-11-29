@@ -2,20 +2,24 @@
 // darkhan.js — owner: Darkhan
 //
 // Graded features:
-//   R4        · Form validation on register.html: the page does not
-//               reload, each wrong field gets its own message, a success
-//               message appears and the form is cleared. Topic check:
-//               the person must be 18 or older.
-//   Accordion · FAQ on about.html and business.html
+//   R4         · Form validation on register.html: the page does not
+//                reload, each wrong field gets its own message, a success
+//                message appears and the form is cleared. Topic check:
+//                the person must be 18 or older.
+//   Calculator · Live equity share while an amount is typed ("input"
+//                event) on company.html and invest.html
 //
 // Also:
 //   1. Form helpers (shared by every form)
 //   2. Login page
-//   3. Registration page (R4)
+//   3. Registration: step 1 (choose a role) and step 2 (R4)
 //   4. New listing page (business creates its listing)
 //   5. Business dashboard
-//   6. FAQ accordion
-//   7. Start
+//   6. Invest page
+//   7. Payment page (demo bank)
+//   8. Equity calculator
+//   9. Profile page
+//  10. Start
 // =====================================================================
 
 
@@ -153,11 +157,38 @@ function initRegisterPage() {
     terms: document.getElementById('terms'),
   };
 
-  // Preselect the role from the address (register.html?role=business) or the current side
-  const startRole = getParam('role') || getSide();
-  const roleValue = startRole === 'business' ? 'business' : 'investor';
-  form.querySelector(`input[name="role"][value="${roleValue}"]`).checked = true;
+  const stepRole = document.getElementById('step-role');
+  const stepDetails = document.getElementById('step-details');
   document.getElementById('login-link').href = `login.html${location.search}`;
+
+  // Step 1 → step 2. The role must be chosen before the details form appears.
+  function showStep(step) {
+    stepRole.classList.toggle('hidden', step !== 1);
+    stepDetails.classList.toggle('hidden', step !== 2);
+  }
+
+  function selectedRole() {
+    const checked = form.querySelector('input[name="role"]:checked');
+    return checked ? checked.value : '';
+  }
+
+  document.getElementById('role-next').addEventListener('click', () => {
+    if (selectedRole() === '') {
+      document.getElementById('role-error').textContent = t('register.errorRole');
+      return;
+    }
+    document.getElementById('role-error').textContent = '';
+    showStep(2);
+    inputs.fullName.focus();
+  });
+  document.getElementById('role-back').addEventListener('click', () => showStep(1));
+
+  // Coming from "Start investing" (register.html?role=investor): skip step 1
+  const roleFromLink = getParam('role');
+  if (roleFromLink === 'investor' || roleFromLink === 'business') {
+    form.querySelector(`input[name="role"][value="${roleFromLink}"]`).checked = true;
+    showStep(2);
+  }
 
   // Returns true when every field is correct
   function validateRegisterForm() {
@@ -198,7 +229,7 @@ function initRegisterPage() {
       return;
     }
 
-    const role = form.querySelector('input[name="role"]:checked').value;
+    const role = selectedRole();
     const button = document.getElementById('register-btn');
     button.disabled = true;
     try {
@@ -291,6 +322,10 @@ function initListingPage() {
     if (field('founded').value !== '' && (founded < 1990 || founded > new Date().getFullYear())) {
       fail(field('founded'), t('listing.errorFounded').replace('{year}', new Date().getFullYear()));
     }
+    const employees = Number(field('employees').value);
+    if (field('employees').value !== '' && !(Number.isInteger(employees) && employees >= 1 && employees <= 100000)) {
+      fail(field('employees'), t('listing.errorEmployees'));
+    }
     if (text('tagline').length < 10) fail(taglineInput, t('listing.errorTagline'));
     if (text('description').length < 50) fail(field('description'), t('listing.errorDescription'));
     if (text('use-of-funds').length < 20) fail(field('use-of-funds'), t('listing.errorFunds'));
@@ -327,6 +362,7 @@ function initListingPage() {
           city: field('city').value.trim(),
           stage: field('stage').value,
           founded: field('founded').value || null,
+          employees: field('employees').value || null,
           tagline: taglineInput.value.trim(),
           description: field('description').value.trim(),
           use_of_funds: field('use-of-funds').value.trim(),
@@ -355,7 +391,11 @@ function initListingPage() {
         showNotice(notice, t('listing.exists'), '');
         const link = el('a', 'btn btn-primary', t('nav.dashboard'));
         link.href = 'dashboard.html';
-        notice.append(link);
+        const edit = el('a', 'btn btn-outline', t('profile.business'));
+        edit.href = 'profile.html';
+        const buttons = el('div', 'actions');
+        buttons.append(link, edit);
+        notice.append(buttons);
         return;
       }
     } catch (err) {
@@ -405,7 +445,7 @@ function initDashboardPage() {
     if (investments.length === 0) return el('p', 'muted', t('dash.noInvestors'));
 
     const headRow = document.createElement('tr');
-    const columns = [['dash.colInvestor', ''], ['portfolio.colAmount', 'num'], ['portfolio.colShare', 'num'], ['portfolio.colDate', '']];
+    const columns = [['dash.colInvestor', ''], ['dash.colContact', ''], ['portfolio.colAmount', 'num'], ['portfolio.colShare', 'num'], ['portfolio.colDate', '']];
     for (const [key, cls] of columns) {
       const th = el('th', cls, t(key));
       th.scope = 'col';
@@ -419,6 +459,7 @@ function initDashboardPage() {
       const row = document.createElement('tr');
       row.append(
         el('td', '', inv.full_name),   // the investor's name, typed by them: textContent
+        el('td', '', `${inv.phone} · ${inv.email}`),
         el('td', 'num', moneyFull(inv.amount)),
         el('td', 'num', percent(inv.equity_pct, 4)),
         el('td', '', formatDate(inv.paid_at)),
@@ -461,6 +502,20 @@ function initDashboardPage() {
 
     const investorsSection = el('section');
     investorsSection.append(el('h2', '', t('dash.recentInvestors')), investorsTable(investments));
+
+    // Chart: the biggest investors (one bar per person)
+    if (investments.length > 0) {
+      const byInvestor = {};
+      investments.forEach((inv) => { byInvestor[inv.full_name] = (byInvestor[inv.full_name] || 0) + inv.amount; });
+      const chartPanel = el('section', 'panel chart-panel');
+      const chart = el('div', 'bar-chart');
+      chartPanel.append(el('h2', '', t('dash.chartTitle')), chart);
+      renderBarChart(chart, Object.entries(byInvestor)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([name, amount]) => ({ label: name, value: amount, text: moneyShort(amount) })));
+      parts.push(chartPanel);
+    }
     parts.push(investorsSection);
 
     box.replaceChildren(...parts);
@@ -490,30 +545,366 @@ function initDashboardPage() {
 
 
 // =====================================================================
-// 6. Accordion (FAQ) — clicking a question shows its answer and hides
-//    the others.
+// 6. Invest page — choose an amount, then go to the payment page
 // =====================================================================
 
-function setupFaq() {
-  const faqItems = document.querySelectorAll('.faq-item');
+function initInvestPage() {
+  let company = null;
+  const form = document.getElementById('invest-form');
+  const amountInput = document.getElementById('amount');
+  const riskBox = document.getElementById('risk');
+  const notice = document.getElementById('form-notice');
 
-  function openFaqItem(itemToOpen) {
-    faqItems.forEach((item) => {
-      // Open the clicked one (or close it if it was already open); close all others
-      const open = item === itemToOpen && !item.classList.contains('open');
-      item.classList.toggle('open', open);
-      item.querySelector('.faq-question').setAttribute('aria-expanded', String(open));
-    });
+  function fillText() {
+    const left = company.funding_goal - company.raised;
+    document.getElementById('invest-title').textContent = t('invest.titleCompany').replace('{company}', company.name);
+    document.getElementById('invest-lead').textContent = t('invest.lead')
+      .replace('{valuation}', moneyFull(company.valuation));
+    document.getElementById('amount-hint').textContent = t('invest.hint')
+      .replace('{min}', moneyFull(company.min_investment))
+      .replace('{left}', moneyFull(left));
   }
 
-  faqItems.forEach((item) => {
-    item.querySelector('.faq-question').addEventListener('click', () => openFaqItem(item));
+  // Shows a message next to each wrong field. Returns true if all is fine.
+  function validateInvestForm() {
+    const amount = Number(amountInput.value);
+    let amountError = '';
+    if (amountInput.value.trim() === '') amountError = t('invest.errorEmpty');
+    else if (!Number.isInteger(amount)) amountError = t('invest.errorWhole');
+    else amountError = checkAmount(amount, company);
+
+    document.getElementById('amount-error').textContent = amountError;
+    amountInput.closest('.field').classList.toggle('is-invalid', amountError !== '');
+
+    const riskError = riskBox.checked ? '' : t('invest.errorRisk');
+    document.getElementById('risk-error').textContent = riskError;
+
+    return amountError === '' && riskError === '';
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!validateInvestForm()) return;
+
+    const button = document.getElementById('submit-btn');
+    button.disabled = true;
+    try {
+      const data = await api('/api/investments', {
+        method: 'POST',
+        body: { company_id: company.id, amount: Number(amountInput.value) },
+      });
+      location.href = `payment.html?ref=${encodeURIComponent(data.investment.payment_ref)}`;
+    } catch (err) {
+      showNotice(notice, err.message, 'error');
+      button.disabled = false;
+    }
   });
+
+  async function load() {
+    if (!requireUser('investor')) return;
+
+    const id = Number(getParam('id'));
+    try {
+      company = (await api(`/api/companies/${id}`)).company;
+    } catch (err) {
+      showNotice(notice, err.status === 404 ? t('company.notFound') : err.message, 'error');
+      return;
+    }
+    if (company.status !== 'raising') {
+      showNotice(notice, t('invest.closed'), 'error');
+      return;
+    }
+
+    document.getElementById('back-link').href = `company.html?id=${company.id}`;
+    fillText();
+    amountInput.value = company.min_investment;
+    setupCalculator({
+      input: amountInput,
+      share: document.getElementById('share'),
+      text: document.getElementById('share-text'),
+      error: document.getElementById('amount-error'),
+    }, company);
+    form.classList.remove('hidden');
+  }
+
+  document.addEventListener('languagechange', () => {
+    if (company) fillText();
+  });
+
+  load();
 }
 
 
 // =====================================================================
-// 7. Start
+// 7a. Certificate download (payment page and portfolio)
+// =====================================================================
+
+// Download a file (the PDF certificate) that needs the login token.
+async function downloadFile(path, fileName) {
+  const response = await fetch(API_BASE + path, {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  });
+  if (!response.ok) throw new ApiError(t('error.generic'), response.status);
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+
+// =====================================================================
+// 7. Payment page — the demo bank. "Pay" confirms the payment on the
+//     server, which marks the investment as paid and issues a certificate.
+// =====================================================================
+
+function initPaymentPage() {
+  let investment = null;
+  const ref = getParam('ref');
+  const notice = document.getElementById('pay-notice');
+  const payBtn = document.getElementById('pay-btn');
+  const cancelBtn = document.getElementById('cancel-btn');
+
+  function fillPayment() {
+    document.getElementById('pay-company').textContent = investment.company_name;
+    document.getElementById('pay-share').textContent = percent(investment.equity_pct, 4);
+    document.getElementById('pay-ref').textContent = investment.payment_ref;
+    document.getElementById('pay-amount').textContent = moneyFull(investment.amount);
+    payBtn.textContent = t('pay.pay').replace('{amount}', moneyFull(investment.amount));
+  }
+
+  function showDone(success, certificateNo, investmentId) {
+    document.getElementById('pay-card').classList.add('hidden');
+    document.getElementById('pay-done').classList.remove('hidden');
+    document.getElementById('done-title').textContent = t(success ? 'pay.successTitle' : 'pay.failTitle');
+    document.getElementById('done-text').textContent = success
+      ? t('pay.successText').replace('{company}', investment.company_name).replace('{cert}', certificateNo)
+      : t('pay.failText');
+
+    const actions = document.getElementById('done-actions');
+    actions.replaceChildren();
+    if (success) {
+      const download = el('button', 'btn btn-primary', t('portfolio.download'));
+      download.type = 'button';
+      download.addEventListener('click', () => {
+        downloadFile(`/api/investments/${investmentId}/certificate`, `Ules-certificate-${certificateNo}.pdf`)
+          .catch((err) => showNotice(notice, err.message, 'error'));
+      });
+      const portfolio = el('a', 'btn btn-outline', t('pay.toPortfolio'));
+      portfolio.href = 'portfolio.html';
+      actions.append(download, portfolio);
+    } else {
+      const back = el('a', 'btn btn-outline', t('pay.backToCompany'));
+      back.href = `company.html?id=${investment.company_id}`;
+      actions.append(back);
+    }
+  }
+
+  async function confirmPayment(success) {
+    payBtn.disabled = true;
+    cancelBtn.disabled = true;
+    try {
+      const result = await api('/api/payments/confirm', { method: 'POST', body: { ref, success } });
+      showDone(result.status === 'paid', result.certificate_no, result.investment_id);
+    } catch (err) {
+      showNotice(notice, err.message, 'error');
+      payBtn.disabled = false;
+      cancelBtn.disabled = false;
+    }
+  }
+
+  async function load() {
+    if (!requireUser('investor')) return;
+    try {
+      investment = (await api(`/api/investments/ref/${encodeURIComponent(ref)}`)).investment;
+    } catch (err) {
+      showNotice(notice, err.message, 'error');
+      return;
+    }
+    if (investment.status !== 'pending') {
+      showNotice(notice, t('pay.alreadyDone'), '');
+      return;
+    }
+    fillPayment();
+    document.getElementById('pay-card').classList.remove('hidden');
+    payBtn.addEventListener('click', () => confirmPayment(true));
+    cancelBtn.addEventListener('click', () => confirmPayment(false));
+  }
+
+  document.addEventListener('languagechange', () => {
+    if (investment) fillPayment();
+  });
+
+  load();
+}
+
+
+// =====================================================================
+// 8. E3 · Equity calculator
+// While an amount is typed, shows live (with the "input" event) what
+// share of the company that money buys. Used on company.html and invest.html.
+//
+// Share of the company in percent = amount ÷ valuation × 100
+// Example: ₸1,000,000 into a company valued at ₸500,000,000 → 0.2%
+// =====================================================================
+function equityShare(amount, valuation) {
+  return (amount / valuation) * 100;
+}
+
+// Checks the amount against the company's rules. Returns an error message or "".
+function checkAmount(amount, company) {
+  const left = company.funding_goal - company.raised;
+  if (!amount) return '';
+  if (amount < company.min_investment) return t('calc.tooLow').replace('{min}', moneyFull(company.min_investment));
+  if (amount > left) return t('calc.tooHigh').replace('{left}', moneyFull(left));
+  return '';
+}
+
+// Connects an <input> to the result elements and updates them on every keystroke.
+// elements = { input, share, text, error }
+function setupCalculator(elements, company) {
+  function update() {
+    const amount = Number(elements.input.value);
+    const share = amount > 0 ? equityShare(amount, company.valuation) : 0;
+
+    elements.share.textContent = percent(share, 4);
+    elements.text.textContent = amount > 0
+      ? t('calc.result').replace('{amount}', moneyFull(amount)).replace('{company}', company.name)
+      : t('calc.prompt');
+
+    const error = checkAmount(amount, company);
+    elements.error.textContent = error;
+    elements.input.closest('.field').classList.toggle('is-invalid', error !== '');
+  }
+
+  elements.input.addEventListener('input', update);   // "input" fires on every change
+  document.addEventListener('languagechange', update);
+  update();
+}
+
+
+// =====================================================================
+// 9. Profile page — opened by clicking your name in the header.
+// Everyone edits their personal information and password; a business
+// also edits the description of its listing.
+// =====================================================================
+
+function initProfilePage() {
+  const user = requireUser();
+  if (!user) return;
+  const byId = (id) => document.getElementById(id);
+  const meForm = byId('me-form');
+  const companyForm = byId('company-form');
+  const passwordForm = byId('password-form');
+
+  // Sends a form to the server and shows field errors or a success message
+  async function save(form, noticeBox, path, body, onDone) {
+    clearFieldErrors(form);
+    showNotice(noticeBox, '');
+    try {
+      const data = await api(path, { method: 'PUT', body });
+      showNotice(noticeBox, t('profile.saved'), 'success');
+      if (onDone) onDone(data);
+    } catch (err) {
+      showNotice(noticeBox, err.message, 'error');
+      showServerFieldErrors(form, err.fields);
+      focusFirstError(form);
+    }
+  }
+
+  function fillMe(me) {
+    byId('full-name').value = me.full_name;
+    byId('email').value = me.email;
+    byId('phone').value = me.phone;
+    byId('birth-date').value = me.birth_date ? me.birth_date.slice(0, 10) : '';
+    byId('profile-role').textContent = t(me.role === 'business' ? 'profile.roleBusiness' : 'profile.roleInvestor');
+  }
+
+  function fillCompany(company) {
+    for (const key of ['name', 'city', 'employees', 'tagline', 'description']) {
+      byId(key).value = company[key] || '';
+    }
+    byId('use-of-funds').value = company.use_of_funds;
+  }
+
+  meForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    clearFieldErrors(meForm);
+    // The same checks as registration, before asking the server
+    let ok = true;
+    if (byId('full-name').value.trim().length < 2) { setFieldError(byId('full-name'), t('form.errorNameShort')); ok = false; }
+    if (!PHONE_PATTERN.test(cleanPhone(byId('phone').value))) { setFieldError(byId('phone'), t('form.errorPhone')); ok = false; }
+    if (byId('birth-date').value === '' || ageFrom(byId('birth-date').value) < 18) { setFieldError(byId('birth-date'), t('form.errorAge')); ok = false; }
+    if (!ok) return focusFirstError(meForm);
+
+    save(meForm, byId('me-notice'), '/api/auth/me', {
+      full_name: byId('full-name').value.trim(),
+      phone: cleanPhone(byId('phone').value),
+      birth_date: byId('birth-date').value,
+    }, (data) => {
+      saveSession(getToken(), data.user);   // the new name appears in the header
+      renderAccount();
+    });
+  });
+
+  companyForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    save(companyForm, byId('company-notice'), '/api/companies/mine', {
+      name: byId('name').value.trim(),
+      city: byId('city').value.trim(),
+      employees: byId('employees').value || null,
+      tagline: byId('tagline').value.trim(),
+      description: byId('description').value.trim(),
+      use_of_funds: byId('use-of-funds').value.trim(),
+    });
+  });
+
+  passwordForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    clearFieldErrors(passwordForm);
+    if (byId('new-password').value.length < 8) {
+      setFieldError(byId('new-password'), t('form.errorPassword'));
+      return;
+    }
+    save(passwordForm, byId('password-notice'), '/api/auth/password', {
+      current_password: byId('current-password').value,
+      new_password: byId('new-password').value,
+    }, () => passwordForm.reset());
+  });
+
+  // On phones the header has no room for "Log out", so it is here too
+  byId('logout-btn').addEventListener('click', () => {
+    clearSession();
+    location.href = 'index.html';
+  });
+
+  async function load() {
+    try {
+      fillMe((await api('/api/auth/me')).user);
+      if (user.role === 'business') {
+        const { company } = await api('/api/dashboard');
+        if (company) {
+          fillCompany(company);
+          companyForm.classList.remove('hidden');
+        }
+      }
+      byId('profile').classList.remove('hidden');
+    } catch (err) {
+      showNotice(byId('profile-notice'), err.message, 'error');
+    }
+  }
+
+  load();
+}
+
+
+// =====================================================================
+// 10. Start
 // =====================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -522,5 +913,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (page === 'register.html') initRegisterPage();
   if (page === 'listing-new.html') initListingPage();
   if (page === 'dashboard.html') initDashboardPage();
-  setupFaq();   // does nothing on pages without FAQ items
+  if (page === 'invest.html') initInvestPage();
+  if (page === 'payment.html') initPaymentPage();
+  if (page === 'profile.html') initProfilePage();
 });

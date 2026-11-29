@@ -2,153 +2,177 @@
 // assem.js — owner: Assem
 //
 // Graded features:
-//   Favourites · Watchlist: the ♡ button on each card saves the company
-//                in localStorage; the header shows how many are saved;
-//                watchlist.html lists them.
-//   Calculator · Equity calculator: while an amount is typed, shows live
-//                (with the "input" event) what share of the company that
-//                money buys. Used on company.html and invest.html.
+//   R2   · Dark / light theme, remembered in localStorage
+//   Tabs · Tabs on the company page (Overview / Terms / Risks) and the
+//          FAQ accordion on the home, about and raise pages
+//
+// Also: sections that appear smoothly while scrolling, the EN / RU
+// language switch and the home page (numbers and featured companies).
 // =====================================================================
 
-const WATCH_KEY = 'ules-watchlist';
+const THEME_KEY = 'ules-theme';
+
+// Icons for the theme button (the ICONS object is created in anushervon.js)
+ICONS.moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+ICONS.sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 
 
 // ---------------------------------------------------------------------
-// Favourites · storage
-// The watchlist is an array of company ids, saved as text in
-// localStorage, e.g. "[3,8]".
+// R2 · Dark / light theme
+// Toggles the class "dark" on <body> and saves the choice in
+// localStorage, so every page and every reload uses it.
+// The colours for both themes are in css/styles.css.
 // ---------------------------------------------------------------------
-function getWatchlist() {
-  const saved = localStorage.getItem(WATCH_KEY);
-  return saved ? JSON.parse(saved) : [];
+function applyTheme(theme) {
+  document.body.classList.toggle('dark', theme === 'dark');
+  const button = document.getElementById('theme-toggle');
+  button.innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;   // our own icons
 }
 
-function isWatched(id) {
-  return getWatchlist().includes(id);
-}
+function setupTheme() {
+  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 
-// Adds the company if it is not saved yet, removes it if it is. Returns the new state.
-function toggleWatch(id) {
-  let list = getWatchlist();
-  const watched = list.includes(id);
-  list = watched ? list.filter((savedId) => savedId !== id) : [...list, id];
-  localStorage.setItem(WATCH_KEY, JSON.stringify(list));
-  updateWatchCount();
-  return !watched;
-}
-
-// The small number on the ♡ icon in the header
-function updateWatchCount() {
-  const badge = document.getElementById('watch-count');
-  const count = getWatchlist().length;
-  badge.textContent = count;
-  badge.classList.toggle('hidden', count === 0);
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);   // saved as the string "dark" or "light"
+    applyTheme(next);
+  });
 }
 
 
 // ---------------------------------------------------------------------
-// Favourites · the ♡ button on every company card
-// onChange is called after a click (the watchlist page uses it to
-// remove the card from the list).
+// Tabs · company page
+// Each tab button has aria-controls="panel-…". Clicking a tab shows its
+// panel and hides the others.
 // ---------------------------------------------------------------------
-function createSaveButton(company, onChange) {
-  const button = el('button', 'save-btn');
-  button.type = 'button';
-  button.innerHTML = ICONS.heart;   // our own icon, not user text
+function setupTabs() {
+  const tabs = document.querySelectorAll('.tab');
 
-  function refresh() {
-    const saved = isWatched(company.id);
-    button.setAttribute('aria-pressed', String(saved));
-    button.setAttribute('aria-label', `${t(saved ? 'card.unsave' : 'card.save')}: ${company.name}`);
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((other) => {
+        const selected = other === tab;
+        other.setAttribute('aria-selected', String(selected));
+        document.getElementById(other.getAttribute('aria-controls')).classList.toggle('hidden', !selected);
+      });
+    });
+  });
+}
+
+
+// ---------------------------------------------------------------------
+// Accordion · FAQ
+// Clicking a question shows its answer and hides the others.
+// ---------------------------------------------------------------------
+function setupFaq() {
+  const faqItems = document.querySelectorAll('.faq-item');
+
+  function openFaqItem(itemToOpen) {
+    faqItems.forEach((item) => {
+      // Open the clicked one (or close it if it was already open); close all others
+      const open = item === itemToOpen && !item.classList.contains('open');
+      item.classList.toggle('open', open);
+      item.querySelector('.faq-question').setAttribute('aria-expanded', String(open));
+    });
   }
 
+  faqItems.forEach((item) => {
+    item.querySelector('.faq-question').addEventListener('click', () => openFaqItem(item));
+  });
+}
+
+
+// ---------------------------------------------------------------------
+// Scroll animations
+// Every section of the page starts slightly lower and transparent
+// (class "reveal"). IntersectionObserver tells us when a section comes
+// into view; then the class "visible" lets CSS slide it into place.
+// ---------------------------------------------------------------------
+function setupReveal() {
+  const sections = document.querySelectorAll('main .band, main .page-head, main .panel, .company-layout');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);   // animate only once
+      }
+    });
+  }, { threshold: 0.12 });
+
+  sections.forEach((section) => {
+    section.classList.add('reveal');
+    observer.observe(section);
+  });
+}
+
+
+// ---------------------------------------------------------------------
+// Language switch (EN / RU)
+// Saves the language, translates the page (translations.js) and sends
+// a "languagechange" event so pages built by JavaScript draw themselves
+// again in the new language.
+// ---------------------------------------------------------------------
+function setupLanguage() {
+  const button = document.getElementById('lang-toggle');
   button.addEventListener('click', () => {
-    toggleWatch(company.id);
-    refresh();
-    if (onChange) onChange();
+    setLanguage(getLanguage() === 'en' ? 'ru' : 'en');
+    button.textContent = t('header.langButton');
+    document.dispatchEvent(new Event('languagechange'));
   });
-  refresh();
-  return button;
 }
 
 
 // ---------------------------------------------------------------------
-// Favourites · watchlist.html shows the saved companies
+// Home page: platform numbers and three featured companies.
+// Loaded from the server; if it is off, taken from the demo list.
 // ---------------------------------------------------------------------
-function initWatchlistPage() {
-  let allCompanies = [];
-  const cardsBox = document.getElementById('cards');
+function initHomePage() {
+  let stats = null;
+  let featured = [];
+  const featuredBox = document.getElementById('featured');
 
-  function renderWatchlist() {
-    const saved = getWatchlist();
-    const companies = allCompanies.filter((company) => saved.includes(company.id));
-    cardsBox.replaceChildren();
+  function showStats() {
+    document.getElementById('stat-raising').textContent = stats.raising;
+    document.getElementById('stat-investors').textContent = stats.investors.toLocaleString(locale());
+    document.getElementById('stat-raised').textContent = moneyShort(stats.total_raised);
+  }
 
-    if (companies.length === 0) {
-      const empty = el('div', 'empty');
-      empty.append(el('p', '', t('watch.empty')));
-      const link = el('a', 'btn btn-primary', t('entry.investCta'));
-      link.href = 'marketplace.html';
-      empty.append(link);
-      cardsBox.append(empty);
-      return;
+  function showFeatured() {
+    featuredBox.replaceChildren(...featured.map((company) => renderCompanyCard(company)));
+  }
+
+  async function loadStats() {
+    try {
+      stats = await api('/api/stats');
+    } catch {
+      stats = {
+        raising: SAMPLE_COMPANIES.filter((c) => c.status === 'raising').length,
+        investors: SAMPLE_COMPANIES.reduce((sum, c) => sum + c.investors, 0),
+        total_raised: SAMPLE_COMPANIES.reduce((sum, c) => sum + c.raised, 0),
+      };
     }
-
-    // When a heart is clicked here, the list is drawn again without that card
-    companies.forEach((company) => cardsBox.append(renderCompanyCard(company, renderWatchlist)));
+    showStats();
   }
 
-  async function load() {
-    allCompanies = (await loadCompanies()).companies;
-    renderWatchlist();
+  // The three open rounds that are closest to their goal
+  async function loadFeatured() {
+    const { companies } = await loadCompanies();
+    featured = companies
+      .filter((c) => c.status === 'raising')
+      .sort((a, b) => progressOf(b) - progressOf(a))
+      .slice(0, 3);
+    showFeatured();
   }
 
+  // Numbers are written differently in Russian, so redraw on language change
   document.addEventListener('languagechange', () => {
-    if (allCompanies.length > 0) renderWatchlist();
+    if (stats) showStats();
+    if (featured.length > 0) showFeatured();
   });
 
-  load();
-}
-
-
-// ---------------------------------------------------------------------
-// Calculator · equity share
-// Share of the company in percent = amount ÷ valuation × 100
-// Example: ₸1,000,000 into a company valued at ₸500,000,000 → 0.2%
-// ---------------------------------------------------------------------
-function equityShare(amount, valuation) {
-  return (amount / valuation) * 100;
-}
-
-// Checks the amount against the company's rules. Returns an error message or "".
-function checkAmount(amount, company) {
-  const left = company.funding_goal - company.raised;
-  if (!amount) return '';
-  if (amount < company.min_investment) return t('calc.tooLow').replace('{min}', moneyFull(company.min_investment));
-  if (amount > left) return t('calc.tooHigh').replace('{left}', moneyFull(left));
-  return '';
-}
-
-// Connects an <input> to the result elements and updates them on every keystroke.
-// elements = { input, share, text, error }
-function setupCalculator(elements, company) {
-  function update() {
-    const amount = Number(elements.input.value);
-    const share = amount > 0 ? equityShare(amount, company.valuation) : 0;
-
-    elements.share.textContent = percent(share, 4);
-    elements.text.textContent = amount > 0
-      ? t('calc.result').replace('{amount}', moneyFull(amount)).replace('{company}', company.name)
-      : t('calc.prompt');
-
-    const error = checkAmount(amount, company);
-    elements.error.textContent = error;
-    elements.input.closest('.field').classList.toggle('is-invalid', error !== '');
-  }
-
-  elements.input.addEventListener('input', update);   // "input" fires on every change
-  document.addEventListener('languagechange', update);
-  update();
+  loadStats();
+  loadFeatured();
 }
 
 
@@ -156,6 +180,10 @@ function setupCalculator(elements, company) {
 // Start
 // ---------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
-  updateWatchCount();
-  if (currentPage() === 'watchlist.html') initWatchlistPage();
+  setupTheme();
+  setupLanguage();
+  setupTabs();   // does nothing on pages without tabs
+  setupFaq();    // does nothing on pages without FAQ items
+  setupReveal();
+  if (currentPage() === 'index.html') initHomePage();
 });

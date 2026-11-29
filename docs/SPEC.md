@@ -13,7 +13,7 @@ Status: **v2: built** · Last updated: 2026-11-27 · Owner: Anushervon Zoirov
 | Topic | Decision |
 |---|---|
 | Name | **Üles** |
-| Structure | Two sides, like hh.kz: **Investors** and **Businesses**. Entry page asks which side you are on. |
+| Structure | One public site; the role (investor or business) is chosen at sign-up and changes the menu after login. |
 | Accounts | Login required for actions. **One role per account** (investor *or* business), chosen at registration. |
 | Browsing | Anyone can browse the marketplace and company pages **without logging in**. |
 | Listing approval | New listing shows **"Under review"**, then is approved automatically after ~1 minute (simulated review). |
@@ -26,76 +26,67 @@ Status: **v2: built** · Last updated: 2026-11-27 · Owner: Anushervon Zoirov
 
 ## 2. Brand
 
-### Palette — "Dala" (the steppe at dusk)
+### Palette — "Bank blue" (chosen 2026-11-29, after looking at iKapitalist, Netcapital, SeedBlink, Companisto)
 
-| Role | Name | Hex | Used for |
+| Role | Light | Dark | Used for |
 |---|---|---|---|
-| Primary | **Ink** | `#1C2B2D` | Text, header, footer, dark surfaces |
-| Accent | **Ochre** | `#C08A2E` | Primary buttons, links, highlights, logo mark |
-| Background | **Felt** | `#F3EFE6` | Page background (warm off-white of yurt felt) |
+| Background | `#FFFFFF` | `#0B1220` | Page |
+| Soft band | `#F3F6FB` | `#0F1729` | Alternate sections, table heads, footer |
+| Text | `#0E1A2B` | `#E6EBF3` | Headings and body |
+| Secondary text | `#5A6577` | `#9AA6B8` | Labels, hints |
+| Brand | `#1D4ED8` | `#3B82F6` | Buttons, links, active tab, focus |
+| Progress | `#10B981` | `#34D399` | Funding bars |
 
-Green and red are **not** brand colours — in finance they mean "up/down", so they are reserved for status:
+Green and red are reserved for status and numbers: raising green, under review amber, funded grey, errors red.
+Both themes are defined in `css/styles.css`; R2 switches by adding the class `dark` to `<body>`.
 
-| Status | Colour | Meaning |
-|---|---|---|
-| Raising | green `#2F7D4F` | Listing open for investment |
-| Under review | amber `#B7791F` | Waiting for approval |
-| Funded / Closed | grey `#6B7280` | Goal reached or round closed |
-| Error | red `#B42318` | Form errors, failed payment |
+### Typography
 
-Dark theme (required feature R2) uses Ink as background and Felt as text; Ochre stays the accent.
+**Inter** for everything (supports Cyrillic). Numbers use tabular figures so columns line up.
 
-### Typography (proposed — both support Cyrillic, needed for Russian)
+## 3. One public site, two roles
 
-- Headings: **Source Serif 4** — editorial, trustworthy, not "startup generic"
-- Body and UI: **IBM Plex Sans**
-- Numbers (₸ amounts, %) use tabular figures so columns line up
+Like iKapitalist and Netcapital, there is no investor/business switch. Everyone sees the same public
+pages (Invest, Raise capital, How it works). The role is chosen once, in step 1 of sign-up, and after
+login the menu changes:
 
-## 3. The two sides
-
-The hh.kz analogy the whole site follows:
-
-| hh.kz | Üles |
+| Visitor | Menu |
 |---|---|
-| Job seekers / Employers | **Investors / Businesses** |
-| Vacancy | **Listing** (a company's funding round) |
-| Applying to a vacancy | **Investing** in a listing |
-| Employer sees applicants | **Business sees its investors** |
-
-The header always shows a switch: **For investors | For businesses**. The chosen side is remembered
-in `localStorage`.
+| Guest | Invest · Raise capital · How it works (home page section) · Log in · Get started |
+| Investor | Explore · Watchlist · Portfolio · name → profile |
+| Business | Dashboard · My listing · Raise capital · name → profile |
 
 ## 4. Pages
 
-### Shared
+### Public
 | Page | File | Content |
 |---|---|---|
-| Entry | `index.html` | Split screen: "I want to invest" / "I want to raise capital". Short explanation of Üles, platform numbers. |
-| Log in | `login.html` | Email + password. |
-| Register | `register.html` | Name, email, phone, password, date of birth (18+), role (preselected from the side). |
-| About & FAQ | `about.html` | Mission, how it works, risk disclosure, FAQ accordion. |
+| Home | `index.html` | Hero, platform numbers, 3 companies closest to their goal, industry chart, why Üles, how it works (`#how`) with a share example, "Choose your path" (guests), risks, FAQ. |
+| Explore | `marketplace.html` | Cards from data; search; industry and status filters; sort; days left; save to watchlist. |
+| Company | `company.html?id=…` | Funding panel with days left, tabs Overview / Terms / Risks, equity calculator, Invest button (investors only), similar businesses. |
+| Raise capital | `raise.html` | Round planner (share, fee, money received), bank loan vs Üles table, 4 steps, funded companies, who can apply, fees, FAQ. |
+| Profile | `profile.html` | Opened by clicking your name: personal info, password; businesses also edit their listing description. |
+| Log in | `login.html` | Email + password; goes to Explore or Dashboard by role. |
+| Get started | `register.html` | Step 1: "I want to invest" / "I want to raise money". Step 2: details with full validation (18+). |
 
-### Investor side
-| Page | File | Content | Login? |
-|---|---|---|---|
-| Marketplace | `marketplace.html` | Company cards built from data; search; filters (industry, city, status); sort; save to watchlist. | No |
-| Company page | `company.html?id=…` | Cover, description, use of funds, funding progress, valuation, equity offered, **equity calculator**, "Invest" button. | No (to view) |
-| Invest | `invest.html?id=…` | Amount input (min ticket), live equity %, terms checkbox → "Proceed to payment". | Yes |
-| Payment (demo) | `payment.html` | Simulated bank page (see §6). | Yes |
-| My portfolio | `portfolio.html` | List of my investments, status, equity %, **download certificate (PDF)**. | Yes |
-| Watchlist | `watchlist.html` | Saved companies, kept in `localStorage` (course requirement for this feature). Counter shown in the header. | No |
+### Investor (after login)
+| Page | File | Content |
+|---|---|---|
+| Watchlist | `watchlist.html` | Saved companies (localStorage, one list per investor), counter in the header. Guests are sent to log in. |
+| Invest | `invest.html?id=…` | Amount with live share, risk checkbox → payment. |
+| Payment (demo) | `payment.html` | Simulated bank page (see §6). |
+| Portfolio | `portfolio.html` | Investments, totals, certificate download (PDF). |
 
-### Business side
-| Page | File | Content | Login? |
-|---|---|---|---|
-| For businesses | `business.html` | Why raise on Üles, how it works (steps), fees, FAQ, "Create listing" call to action. | No |
-| Create listing | `listing-new.html` | The main form: company name, industry, city, description, use of funds, funding goal, valuation, minimum investment. Equity offered is **calculated** from goal ÷ valuation. | Yes |
-| Dashboard | `dashboard.html` | My listing status (Under review → Raising → Funded), progress bar, list of investors (name, amount, date), total raised. | Yes |
+### Business (after login)
+| Page | File | Content |
+|---|---|---|
+| My listing | `listing-new.html` | The listing form; equity offered calculated live from goal ÷ valuation (1–49%). |
+| Dashboard | `dashboard.html` | Status, progress, largest-investors chart, investors table with phone and email. |
 
 ## 5. Key user flows
 
 **Investor**
-1. Entry page → "I want to invest" → Marketplace.
+1. Home → "Explore businesses" → Explore.
 2. Filters/searches → opens a company page → uses the calculator.
 3. Clicks **Invest** → asked to log in or register if needed.
 4. Enters amount → **Proceed to payment** → payment page → **Pay**.
@@ -103,7 +94,7 @@ in `localStorage`.
    **Download certificate (PDF)**.
 
 **Business**
-1. Entry page → "I want to raise capital" → For businesses page → Register.
+1. Home → "Raise capital" → Raise page → Get started (business).
 2. Fills **Create listing** → submits → status *Under review*.
 3. After ~1 minute it becomes *Raising* and appears in the Marketplace.
 4. Dashboard shows investors and progress. When the goal is reached, status becomes *Funded*.
@@ -203,7 +194,10 @@ An investor's share = amount ÷ valuation × 100. Example: valuation ₸500M, in
 | GET | `/api/companies/:id` | anyone | One company |
 | POST | `/api/companies` | business | Create listing (starts *under_review*) |
 | GET | `/api/dashboard` | business | My listing + its investors |
-| GET | `/api/stats` | anyone | Numbers for the entry page |
+| PUT | `/api/companies/mine` | business | Edit the listing description (money terms stay fixed) |
+| GET / PUT | `/api/auth/me` | logged in | Read / edit my name, phone, date of birth |
+| PUT | `/api/auth/password` | logged in | Change password (needs the current one) |
+| GET | `/api/stats` | anyone | Numbers for the home page |
 | GET | `/api/investments/ref/:ref` | investor | Details for the payment page |
 | POST | `/api/investments` | investor | Create *pending* investment |
 | POST | `/api/payments/confirm` | investor | Demo payment result → *paid* / *failed* |
@@ -221,13 +215,13 @@ Four members × 2 features = 8. Each member's code is in one file named after th
 | # | Feature | Where | File | Owner |
 |---|---|---|---|---|
 | R1 | Burger menu | every page | `js/sabina.js` | Sabina |
-| R2 | Dark/light theme saved in `localStorage` | every page | `js/sabina.js` | Sabina |
+| R2 | Dark/light theme saved in `localStorage` | every page | `js/assem.js` | Assem |
 | R3 | Company cards from data + search + filter + "nothing found" | `marketplace.html` | `js/anushervon.js` | Anushervon |
-| E1 | Sort cards (amount raised, valuation, name — both directions) | `marketplace.html` | `js/anushervon.js` | Anushervon |
 | R4 | Form validation (no reload, message per field, success, clear) — topic check: age 18+ | `register.html` | `js/darkhan.js` | Darkhan |
-| E4 | Accordion FAQ | `about.html`, `business.html` | `js/darkhan.js` | Darkhan |
-| E2 | Watchlist with header counter, saved | cards, header, `watchlist.html` | `js/assem.js` | Assem |
-| E3 | Equity calculator (live `input` event) | `company.html`, `invest.html` | `js/assem.js` | Assem |
+| E1 | Sort cards (amount raised, valuation, name — both directions) | `marketplace.html` | `js/anushervon.js` | Anushervon |
+| E2 | Watchlist with header counter, saved | cards, header, `watchlist.html` | `js/sabina.js` | Sabina |
+| E3 | Equity calculator (live `input` event) | `company.html`, `invest.html` | `js/darkhan.js` | Darkhan |
+| E4 | Tabs (company page) + accordion FAQ | `company.html`, `index.html`, `raise.html` | `js/assem.js` | Assem |
 | Bonus | R3 data loaded with `fetch` + `async/await` with "Loading…" and error message | `marketplace.html` | `js/anushervon.js` | Anushervon |
 
 Extras not counted for grading: EN/RU language switch, login, payment, PDF certificate.
@@ -241,15 +235,15 @@ above each feature, no Console errors, works at 375px and 1280px.
 ```
 /                     front end (served by GitHub Pages)
 ├── index.html  marketplace.html  company.html  invest.html  payment.html
-├── portfolio.html  watchlist.html  business.html  listing-new.html  dashboard.html
-├── login.html  register.html  about.html
+├── portfolio.html  watchlist.html  raise.html  listing-new.html  dashboard.html
+├── login.html  register.html  profile.html
 ├── css/styles.css
 ├── js/               every page loads all five, in this order
 │   ├── translations.js  EN/RU text (shared)
-│   ├── anushervon.js    core (server calls, header, cards) + marketplace, company, invest, payment, portfolio
-│   ├── darkhan.js          forms, login, register, new listing, dashboard, FAQ
-│   ├── sabina.js         burger menu, theme, entry-page numbers
-│   └── assem.js         watchlist, equity calculator
+│   ├── anushervon.js    core (server calls, header, cards) + marketplace, company, portfolio
+│   ├── darkhan.js       forms, login, register, new listing, dashboard, invest, payment, calculator
+│   ├── sabina.js        burger menu, watchlist
+│   └── assem.js         theme, tabs, FAQ, language switch, home page
 ├── data/companies.js    12 demo companies (browser fallback + database seed)
 ├── images/
 ├── server/           back end (deployed to Render)

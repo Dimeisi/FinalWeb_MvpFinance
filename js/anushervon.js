@@ -10,9 +10,9 @@
 // Also the core that every page needs:
 //   1. Talking to the server (api) and remembering who is logged in
 //   2. Small helpers (money format, el, showNotice, …)
-//   3. Header, footer, account area, language switch
+//   3. Header (menu depends on the role), footer, account area
 //   4. Company cards
-//   5. Pages: marketplace, company, invest, payment, portfolio
+//   5. Pages: marketplace, company, portfolio, raise
 //   6. Start: runs when the page has loaded
 //
 // Script order on every page (all with defer):
@@ -29,17 +29,17 @@
 // =====================================================================
 
 // Where the server lives:
-// - opened from our own server (localhost:3000)  → same address, so ""
-// - opened from GitHub Pages                     → the Render server
-// - opened any other way (Live Server, double-click) → the local server
+// - opened from GitHub Pages                         → the Render server
+// - opened from a file or VS Code Live Server (5500) → the local server
+// - opened from the server itself (localhost:3000)   → same address, so ""
 const RENDER_URL = 'https://ules-api.onrender.com';
-const API_BASE = location.port === '3000'
-  ? ''
-  : location.hostname.endsWith('github.io') ? RENDER_URL : 'http://localhost:3000';
+const IS_LIVE_SERVER = location.port === '5500' || location.port === '5501';
+const API_BASE = location.hostname.endsWith('github.io')
+  ? RENDER_URL
+  : location.protocol === 'file:' || IS_LIVE_SERVER ? 'http://localhost:3000' : '';
 
 const TOKEN_KEY = 'ules-token';
 const USER_KEY = 'ules-user';
-const SIDE_KEY = 'ules-side';
 
 function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -97,35 +97,14 @@ async function api(path, options = {}) {
   return data;
 }
 
-// Download a file (the PDF certificate) that needs the login token.
-async function downloadFile(path, fileName) {
-  const response = await fetch(API_BASE + path, {
-    headers: { Authorization: `Bearer ${getToken()}` },
-  });
-  if (!response.ok) throw new ApiError(t('error.generic'), response.status);
-
-  const blob = await response.blob();
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
-
 // =====================================================================
 // 2. Helpers used by everyone's pages
 // =====================================================================
 
+// Icons used in the header and on cards. sabina.js adds menu/close,
+// assem.js adds sun/moon.
 const ICONS = {
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
 };
 
 function locale() {
@@ -206,62 +185,45 @@ function requireUser(role) {
 
 
 // =====================================================================
-// 3. Header, footer, account, language
+// 3. Header, footer, account
+// There is one public site. The menu changes after login:
+// guests see Invest / Raise, investors see their portfolio,
+// businesses see their dashboard.
 // =====================================================================
 
-// Is the visitor on the investor side or the business side?
-// A page can fix its side with <body data-side="business">.
-function getSide() {
-  const pageSide = document.body.dataset.side;
-  if (pageSide === 'investor' || pageSide === 'business') {
-    localStorage.setItem(SIDE_KEY, pageSide);
-    return pageSide;
-  }
-  return localStorage.getItem(SIDE_KEY) || 'investor';
-}
-
 const NAV = {
+  guest: [
+    { href: 'marketplace.html', key: 'nav.invest' },
+    { href: 'raise.html', key: 'nav.raise' },
+    { href: 'index.html#how', key: 'nav.how' },
+  ],
   investor: [
-    { href: 'marketplace.html', key: 'nav.marketplace' },
+    { href: 'marketplace.html', key: 'nav.explore' },
     { href: 'watchlist.html', key: 'nav.watchlist' },
     { href: 'portfolio.html', key: 'nav.portfolio' },
-    { href: 'about.html', key: 'nav.how' },
   ],
   business: [
-    { href: 'business.html', key: 'nav.forBusiness' },
-    { href: 'listing-new.html', key: 'nav.createListing' },
     { href: 'dashboard.html', key: 'nav.dashboard' },
-    { href: 'about.html', key: 'nav.how' },
+    { href: 'listing-new.html', key: 'nav.myListing' },
+    { href: 'raise.html', key: 'nav.raise' },
   ],
 };
 
-// The header and footer are the same on every page, so they are built here
-// instead of being copied into 13 HTML files. The templates contain only
-// our own fixed text; the user's name is added later with textContent.
-function sideSwitchHTML(side) {
-  return `
-    <nav class="side-switch" aria-label="${t('nav.sideLabel')}">
-      <a href="marketplace.html" aria-current="${side === 'investor'}" data-i18n="nav.investors">${t('nav.investors')}</a>
-      <a href="business.html" aria-current="${side === 'business'}" data-i18n="nav.businesses">${t('nav.businesses')}</a>
-    </nav>`;
+// "guest", "investor" or "business"
+function getRole() {
+  const user = getUser();
+  return user ? user.role : 'guest';
 }
 
+// The header is the same on every page, so it is built here instead of
+// being copied into 12 HTML files. The template holds only our own text.
 function renderHeader() {
-  const side = getSide();
-  const page = currentPage();
-  const links = NAV[side].map((item) => `
-      <li><a href="${item.href}" data-i18n="${item.key}"${item.href === page ? ' aria-current="page"' : ''}>${t(item.key)}</a></li>`).join('');
-
   const header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML = `
     <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="Üles — ${t('nav.home')}"><span class="brand-u">U</span>les</a>
-      <div class="header-side-switch">${sideSwitchHTML(side)}</div>
-      <nav class="main-nav" id="main-nav" aria-label="${t('nav.mainLabel')}">
-        <ul>${links}</ul>
-        ${sideSwitchHTML(side)}
-      </nav>
+      <a class="brand" href="index.html" aria-label="Üles — ${t('nav.home')}">Üles<span>.</span></a>
+      <nav class="main-nav" id="main-nav" aria-label="${t('nav.mainLabel')}"><ul id="nav-links"></ul></nav>
       <div class="header-tools">
         <a class="icon-btn" href="watchlist.html" id="watch-link" aria-label="${t('nav.watchlist')}">
           ${ICONS.heart}<span class="watch-count hidden" id="watch-count">0</span>
@@ -273,7 +235,33 @@ function renderHeader() {
       </div>
     </div>`;
   document.body.prepend(header);
-  if (side === 'business') document.getElementById('watch-link').classList.add('hidden');
+  renderNav();
+}
+
+// Menu links for the current role (drawn again when the language changes)
+function renderNav() {
+  const list = document.getElementById('nav-links');
+  const page = currentPage();
+  list.replaceChildren();
+  for (const item of NAV[getRole()]) {
+    const link = el('a', '', t(item.key));
+    link.href = item.href;
+    if (item.href === page) link.setAttribute('aria-current', 'page');
+    const li = document.createElement('li');
+    li.append(link);
+    list.append(li);
+  }
+  // Only investors have a watchlist, so only they see the heart
+  document.getElementById('watch-link').classList.toggle('hidden', getRole() !== 'investor');
+}
+
+// Elements marked data-for="guest business" are shown only to those roles,
+// e.g. "Create a business account" is hidden from someone already logged in.
+function applyRoleVisibility() {
+  const role = getRole();
+  document.querySelectorAll('[data-for]').forEach((element) => {
+    element.classList.toggle('hidden', !element.dataset.for.split(' ').includes(role));
+  });
 }
 
 function renderFooter() {
@@ -283,13 +271,13 @@ function renderFooter() {
     <div class="container">
       <div class="footer-inner">
         <div class="footer-about">
-          <a class="brand" href="index.html"><span class="brand-u">U</span>les</a>
+          <a class="brand" href="index.html">Üles<span>.</span></a>
           <p data-i18n="footer.about">${t('footer.about')}</p>
         </div>
         <div>
           <h3 data-i18n="nav.investors">${t('nav.investors')}</h3>
           <ul>
-            <li><a href="marketplace.html" data-i18n="nav.marketplace">${t('nav.marketplace')}</a></li>
+            <li><a href="marketplace.html" data-i18n="nav.explore">${t('nav.explore')}</a></li>
             <li><a href="watchlist.html" data-i18n="nav.watchlist">${t('nav.watchlist')}</a></li>
             <li><a href="portfolio.html" data-i18n="nav.portfolio">${t('nav.portfolio')}</a></li>
           </ul>
@@ -297,9 +285,9 @@ function renderFooter() {
         <div>
           <h3 data-i18n="nav.businesses">${t('nav.businesses')}</h3>
           <ul>
-            <li><a href="business.html" data-i18n="nav.forBusiness">${t('nav.forBusiness')}</a></li>
-            <li><a href="listing-new.html" data-i18n="nav.createListing">${t('nav.createListing')}</a></li>
-            <li><a href="about.html" data-i18n="nav.how">${t('nav.how')}</a></li>
+            <li><a href="raise.html" data-i18n="nav.raise">${t('nav.raise')}</a></li>
+            <li><a href="listing-new.html" data-i18n="nav.myListing">${t('nav.myListing')}</a></li>
+            <li><a href="index.html#how" data-i18n="nav.how">${t('nav.how')}</a></li>
           </ul>
         </div>
       </div>
@@ -308,14 +296,17 @@ function renderFooter() {
   document.body.append(footer);
 }
 
-// Account area in the header: "Log in" or the user's name + "Log out"
+// Account area: "Log in" + "Get started", or the user's name + "Log out"
 function renderAccount() {
   const box = document.getElementById('account');
   box.replaceChildren();
   const user = getUser();
 
   if (user) {
-    const name = el('span', 'account-name', user.full_name.split(' ')[0]);   // textContent, never innerHTML for user text
+    // The name opens the profile page. textContent, never innerHTML for user text.
+    const name = el('a', 'account-name', user.full_name.split(' ')[0]);
+    name.href = 'profile.html';
+    name.title = t('profile.title');
     const logout = el('button', 'btn btn-outline', t('header.logout'));
     logout.type = 'button';
     logout.addEventListener('click', () => {
@@ -326,20 +317,10 @@ function renderAccount() {
   } else {
     const login = el('a', 'btn btn-outline', t('header.login'));
     login.href = `login.html?next=${encodeURIComponent(currentPage() + location.search)}`;
-    box.append(login);
+    const start = el('a', 'btn btn-primary', t('header.getStarted'));
+    start.href = 'register.html';
+    box.append(login, start);
   }
-}
-
-// Language switch (EN / RU). Pages that build content with JavaScript
-// listen for the "languagechange" event and draw it again.
-function setupLanguage() {
-  const button = document.getElementById('lang-toggle');
-  button.addEventListener('click', () => {
-    setLanguage(getLanguage() === 'en' ? 'ru' : 'en');
-    button.textContent = t('header.langButton');
-    renderAccount();
-    document.dispatchEvent(new Event('languagechange'));
-  });
 }
 
 
@@ -358,6 +339,23 @@ function progressOf(company) {
 // Equity the company offers in this round, in percent
 function equityOffered(company) {
   return (company.funding_goal / company.valuation) * 100;
+}
+
+// Whole days until the round closes (0 on the last day, negative after it)
+function daysLeft(company) {
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((new Date(`${company.closes_at}T00:00:00`) - today) / msPerDay);
+}
+
+// "18 days left" for open rounds, otherwise the status ("Funded")
+function createDeadline(company) {
+  if (!company.closes_at) return createStatus(company.status);
+  const days = daysLeft(company);
+  if (company.status !== 'raising' || days < 0) return createStatus(company.status === 'raising' ? 'closed' : company.status);
+  const text = days === 0 ? t('card.lastDay') : t('card.daysLeft').replace('{n}', days);
+  return el('span', 'days', text);
 }
 
 // The funding bar made of 20 "shares"
@@ -387,7 +385,23 @@ function createFact(label, value) {
   return wrap;
 }
 
-// One card. The heart button comes from assem.js (createSaveButton).
+// A horizontal bar chart made of HTML rows.
+// rows = [{ label, value, text }]; the longest bar fills the track.
+function renderBarChart(box, rows) {
+  const max = Math.max(...rows.map((row) => row.value), 1);
+  box.replaceChildren(...rows.map((row) => {
+    const line = el('div', 'bar-row');
+    const track = el('span', 'bar-track');
+    const fill = el('span', 'bar-fill');
+    track.append(fill);
+    line.append(el('span', '', row.label), track, el('strong', '', row.text));
+    // set the width a moment later so the bar grows (CSS transition)
+    requestAnimationFrame(() => { fill.style.width = `${(row.value / max) * 100}%`; });
+    return line;
+  }));
+}
+
+// One card. The heart button comes from sabina.js (createSaveButton).
 function renderCompanyCard(company, onWatchChange) {
   const card = el('article', 'company-card');
 
@@ -398,7 +412,7 @@ function renderCompanyCard(company, onWatchChange) {
   const link = el('a', '', company.name);
   link.href = `company.html?id=${company.id}`;
   title.append(link);
-  titleBox.append(title, el('p', 'card-meta', `${t(`industry.${company.industry}`)}, ${company.city}`));
+  titleBox.append(title, el('p', 'card-meta', `${t(`industry.${company.industry}`)} · ${company.city}`));
   top.append(createMonogram(company), titleBox);
 
   // Money raised and progress
@@ -414,14 +428,18 @@ function renderCompanyCard(company, onWatchChange) {
     createFact(t('card.min'), moneyShort(company.min_investment)),
   );
 
+  // Bottom line: days left (or status) and number of investors
+  const foot = el('div', 'card-foot');
+  foot.append(createDeadline(company), el('span', '', t('card.investors').replace('{n}', company.investors)));
+
   card.append(
     top,
     createSaveButton(company, onWatchChange),
     el('p', 'card-tagline', company.tagline),
-    money,
     createShareBar(company),
+    money,
     facts,
-    createStatus(company.status),
+    foot,
   );
   return card;
 }
@@ -592,11 +610,13 @@ function initCompanyPage() {
     mono.textContent = company.name.charAt(0);
 
     byId('c-name').textContent = company.name;
-    byId('c-meta').textContent = `${t(`industry.${company.industry}`)}, ${company.city}`;
+    byId('c-meta').textContent = `${t(`industry.${company.industry}`)} · ${company.city}`;
     byId('c-tagline').textContent = company.tagline;
     byId('c-description').textContent = company.description;
     byId('c-funds').textContent = company.use_of_funds;
 
+    byId('c-goal-full').textContent = moneyFull(company.funding_goal);
+    byId('c-closes').textContent = formatDate(company.closes_at);
     byId('c-valuation').textContent = moneyFull(company.valuation);
     byId('c-equity').textContent = percent(equityOffered(company));
     byId('c-min').textContent = moneyFull(company.min_investment);
@@ -605,6 +625,7 @@ function initCompanyPage() {
     byId('c-employees').textContent = company.employees || '—';
 
     byId('c-status').replaceChildren(createStatus(company.status));
+    byId('c-days').replaceChildren(company.status === 'raising' ? createDeadline(company) : '');
     byId('c-raised').textContent = moneyFull(company.raised);
     byId('c-goal').textContent = t('company.goal').replace('{goal}', moneyFull(company.funding_goal));
     byId('c-bar').replaceChildren(createShareBar(company));
@@ -613,7 +634,9 @@ function initCompanyPage() {
       .replace('{n}', company.investors);
 
     const investBtn = byId('invest-btn');
-    if (company.status === 'raising') {
+    // Businesses cannot invest or save companies
+    byId('watch-btn').classList.toggle('hidden', getRole() === 'business');
+    if (company.status === 'raising' && daysLeft(company) >= 0 && getRole() !== 'business') {
       investBtn.href = `invest.html?id=${company.id}`;
       investBtn.classList.remove('hidden');
     } else {
@@ -636,9 +659,11 @@ function initCompanyPage() {
     byId('company').classList.remove('hidden');
 
     byId('watch-btn').addEventListener('click', () => {
+      if (!canWatch()) return;   // guests are sent to log in (sabina.js)
       toggleWatch(company.id);
       refreshWatchButton();
     });
+    showSimilar();
 
     const amountInput = byId('calc-amount');
     amountInput.value = company.min_investment;
@@ -651,8 +676,22 @@ function initCompanyPage() {
     }, company);
   }
 
+  // Three other companies: same industry first, then the closest to their goal
+  async function showSimilar() {
+    const { companies } = await loadCompanies();
+    const others = companies
+      .filter((c) => c.id !== company.id && c.status === 'raising')
+      .sort((a, b) => Number(b.industry === company.industry) - Number(a.industry === company.industry) ||
+        progressOf(b) - progressOf(a))
+      .slice(0, 3);
+    byId('similar').replaceChildren(...others.map((c) => renderCompanyCard(c)));
+  }
+
   document.addEventListener('languagechange', () => {
-    if (company) fillPage();
+    if (company) {
+      fillPage();
+      showSimilar();
+    }
   });
 
   load();
@@ -660,184 +699,7 @@ function initCompanyPage() {
 
 
 // =====================================================================
-// 5c. Invest page — choose an amount, then go to the payment page
-// =====================================================================
-
-function initInvestPage() {
-  let company = null;
-  const form = document.getElementById('invest-form');
-  const amountInput = document.getElementById('amount');
-  const riskBox = document.getElementById('risk');
-  const notice = document.getElementById('form-notice');
-
-  function fillText() {
-    const left = company.funding_goal - company.raised;
-    document.getElementById('invest-title').textContent = t('invest.titleCompany').replace('{company}', company.name);
-    document.getElementById('invest-lead').textContent = t('invest.lead')
-      .replace('{valuation}', moneyFull(company.valuation));
-    document.getElementById('amount-hint').textContent = t('invest.hint')
-      .replace('{min}', moneyFull(company.min_investment))
-      .replace('{left}', moneyFull(left));
-  }
-
-  // Shows a message next to each wrong field. Returns true if all is fine.
-  function validateInvestForm() {
-    const amount = Number(amountInput.value);
-    let amountError = '';
-    if (amountInput.value.trim() === '') amountError = t('invest.errorEmpty');
-    else if (!Number.isInteger(amount)) amountError = t('invest.errorWhole');
-    else amountError = checkAmount(amount, company);
-
-    document.getElementById('amount-error').textContent = amountError;
-    amountInput.closest('.field').classList.toggle('is-invalid', amountError !== '');
-
-    const riskError = riskBox.checked ? '' : t('invest.errorRisk');
-    document.getElementById('risk-error').textContent = riskError;
-
-    return amountError === '' && riskError === '';
-  }
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!validateInvestForm()) return;
-
-    const button = document.getElementById('submit-btn');
-    button.disabled = true;
-    try {
-      const data = await api('/api/investments', {
-        method: 'POST',
-        body: { company_id: company.id, amount: Number(amountInput.value) },
-      });
-      location.href = `payment.html?ref=${encodeURIComponent(data.investment.payment_ref)}`;
-    } catch (err) {
-      showNotice(notice, err.message, 'error');
-      button.disabled = false;
-    }
-  });
-
-  async function load() {
-    if (!requireUser('investor')) return;
-
-    const id = Number(getParam('id'));
-    try {
-      company = (await api(`/api/companies/${id}`)).company;
-    } catch (err) {
-      showNotice(notice, err.status === 404 ? t('company.notFound') : err.message, 'error');
-      return;
-    }
-    if (company.status !== 'raising') {
-      showNotice(notice, t('invest.closed'), 'error');
-      return;
-    }
-
-    document.getElementById('back-link').href = `company.html?id=${company.id}`;
-    fillText();
-    amountInput.value = company.min_investment;
-    setupCalculator({
-      input: amountInput,
-      share: document.getElementById('share'),
-      text: document.getElementById('share-text'),
-      error: document.getElementById('amount-error'),
-    }, company);
-    form.classList.remove('hidden');
-  }
-
-  document.addEventListener('languagechange', () => {
-    if (company) fillText();
-  });
-
-  load();
-}
-
-
-// =====================================================================
-// 5d. Payment page — the demo bank. "Pay" confirms the payment on the
-//     server, which marks the investment as paid and issues a certificate.
-// =====================================================================
-
-function initPaymentPage() {
-  let investment = null;
-  const ref = getParam('ref');
-  const notice = document.getElementById('pay-notice');
-  const payBtn = document.getElementById('pay-btn');
-  const cancelBtn = document.getElementById('cancel-btn');
-
-  function fillPayment() {
-    document.getElementById('pay-company').textContent = investment.company_name;
-    document.getElementById('pay-share').textContent = percent(investment.equity_pct, 4);
-    document.getElementById('pay-ref').textContent = investment.payment_ref;
-    document.getElementById('pay-amount').textContent = moneyFull(investment.amount);
-    payBtn.textContent = t('pay.pay').replace('{amount}', moneyFull(investment.amount));
-  }
-
-  function showDone(success, certificateNo, investmentId) {
-    document.getElementById('pay-card').classList.add('hidden');
-    document.getElementById('pay-done').classList.remove('hidden');
-    document.getElementById('done-title').textContent = t(success ? 'pay.successTitle' : 'pay.failTitle');
-    document.getElementById('done-text').textContent = success
-      ? t('pay.successText').replace('{company}', investment.company_name).replace('{cert}', certificateNo)
-      : t('pay.failText');
-
-    const actions = document.getElementById('done-actions');
-    actions.replaceChildren();
-    if (success) {
-      const download = el('button', 'btn btn-primary', t('portfolio.download'));
-      download.type = 'button';
-      download.addEventListener('click', () => {
-        downloadFile(`/api/investments/${investmentId}/certificate`, `Ules-certificate-${certificateNo}.pdf`)
-          .catch((err) => showNotice(notice, err.message, 'error'));
-      });
-      const portfolio = el('a', 'btn btn-outline', t('pay.toPortfolio'));
-      portfolio.href = 'portfolio.html';
-      actions.append(download, portfolio);
-    } else {
-      const back = el('a', 'btn btn-outline', t('pay.backToCompany'));
-      back.href = `company.html?id=${investment.company_id}`;
-      actions.append(back);
-    }
-  }
-
-  async function confirmPayment(success) {
-    payBtn.disabled = true;
-    cancelBtn.disabled = true;
-    try {
-      const result = await api('/api/payments/confirm', { method: 'POST', body: { ref, success } });
-      showDone(result.status === 'paid', result.certificate_no, result.investment_id);
-    } catch (err) {
-      showNotice(notice, err.message, 'error');
-      payBtn.disabled = false;
-      cancelBtn.disabled = false;
-    }
-  }
-
-  async function load() {
-    if (!requireUser('investor')) return;
-    try {
-      investment = (await api(`/api/investments/ref/${encodeURIComponent(ref)}`)).investment;
-    } catch (err) {
-      showNotice(notice, err.message, 'error');
-      return;
-    }
-    if (investment.status !== 'pending') {
-      showNotice(notice, t('pay.alreadyDone'), '');
-      return;
-    }
-    fillPayment();
-    document.getElementById('pay-card').classList.remove('hidden');
-    payBtn.addEventListener('click', () => confirmPayment(true));
-    cancelBtn.addEventListener('click', () => confirmPayment(false));
-  }
-
-  document.addEventListener('languagechange', () => {
-    if (investment) fillPayment();
-  });
-
-  load();
-}
-
-
-// =====================================================================
-// 5e. Portfolio page — the investor's investments and certificates
+// 5c. Portfolio page — the investor's investments and certificates
 // =====================================================================
 
 function initPortfolioPage() {
@@ -872,8 +734,13 @@ function initPortfolioPage() {
       actionCell.append(pay);
     }
 
+    // How to reach the company (its owner's phone and email)
+    const contactCell = document.createElement('td');
+    contactCell.append(el('div', '', inv.company_phone || '—'), el('div', 'muted small', inv.company_email || ''));
+
     row.append(
       companyCell,
+      contactCell,
       el('td', 'num', moneyFull(inv.amount)),
       el('td', 'num', percent(inv.equity_pct, 4)),
       statusCell,
@@ -909,7 +776,7 @@ function initPortfolioPage() {
 
     const headRow = document.createElement('tr');
     const columns = [
-      ['portfolio.colCompany', ''], ['portfolio.colAmount', 'num'], ['portfolio.colShare', 'num'],
+      ['portfolio.colCompany', ''], ['portfolio.colContact', ''], ['portfolio.colAmount', 'num'], ['portfolio.colShare', 'num'],
       ['portfolio.colStatus', ''], ['portfolio.colDate', ''], ['portfolio.colCertificate', ''],
     ];
     for (const [key, cls] of columns) {
@@ -927,7 +794,18 @@ function initPortfolioPage() {
 
     const wrap = el('div', 'table-wrap');
     wrap.append(table);
-    box.append(summary, wrap);
+
+    // Chart: how the money is spread across industries
+    const totals = {};
+    paid.forEach((inv) => { totals[inv.industry] = (totals[inv.industry] || 0) + inv.amount; });
+    const chartPanel = el('section', 'panel chart-panel');
+    const chart = el('div', 'bar-chart');
+    chartPanel.append(el('h2', '', t('portfolio.chartTitle')), chart);
+    renderBarChart(chart, Object.entries(totals)
+      .sort((a, b) => b[1] - a[1])
+      .map(([industry, amount]) => ({ label: t(`industry.${industry}`), value: amount, text: moneyShort(amount) })));
+
+    box.append(summary, chartPanel, wrap);
   }
 
   async function load() {
@@ -950,6 +828,48 @@ function initPortfolioPage() {
 
 
 // =====================================================================
+// 5d. Raise page — "Plan your round" calculator and funded companies
+// =====================================================================
+
+function initRaisePage() {
+  const goalInput = document.getElementById('plan-goal');
+  const valuationInput = document.getElementById('plan-valuation');
+  const FEE = 0.05;   // 5% of the money raised, only if the round succeeds
+
+  function updatePlan() {
+    const goal = Number(goalInput.value);
+    const valuation = Number(valuationInput.value);
+    const share = goal > 0 && valuation > 0 ? (goal / valuation) * 100 : 0;
+    let error = '';
+    if (goal < 1000000) error = t('listing.errorGoal');
+    else if (share < 1 || share > 49) error = t('listing.errorEquity');
+
+    document.getElementById('plan-share').textContent = percent(share, 2);
+    document.getElementById('plan-keep').textContent = percent(100 - share, 2);
+    document.getElementById('plan-fee').textContent = moneyFull(goal * FEE);
+    document.getElementById('plan-receive').textContent = moneyFull(goal * (1 - FEE));
+    document.getElementById('plan-bar').style.width = `${Math.min(share, 100)}%`;
+    document.getElementById('plan-error').textContent = error;
+  }
+
+  async function showFunded() {
+    const { companies } = await loadCompanies();
+    const funded = companies.filter((c) => c.status === 'funded').slice(0, 3);
+    document.getElementById('funded').replaceChildren(...funded.map((c) => renderCompanyCard(c)));
+  }
+
+  goalInput.addEventListener('input', updatePlan);
+  valuationInput.addEventListener('input', updatePlan);
+  document.addEventListener('languagechange', () => {
+    updatePlan();
+    showFunded();
+  });
+  updatePlan();
+  showFunded();
+}
+
+
+// =====================================================================
 // 6. Start — runs once the HTML and all scripts are loaded.
 // This listener is added first, so the header exists before the other
 // files' listeners (theme, burger, watchlist counter) run.
@@ -958,14 +878,20 @@ function initPortfolioPage() {
 document.addEventListener('DOMContentLoaded', () => {
   renderHeader();
   renderFooter();
-  setupLanguage();
   renderAccount();
+  applyRoleVisibility();
   translatePage();
 
   const page = currentPage();
   if (page === 'marketplace.html') initMarketplace();
   if (page === 'company.html') initCompanyPage();
-  if (page === 'invest.html') initInvestPage();
-  if (page === 'payment.html') initPaymentPage();
   if (page === 'portfolio.html') initPortfolioPage();
+  if (page === 'raise.html') initRaisePage();
+});
+
+// Menu and account buttons are drawn by JavaScript, so redraw them
+// when the language changes (the switch itself is in assem.js)
+document.addEventListener('languagechange', () => {
+  renderNav();
+  renderAccount();
 });
