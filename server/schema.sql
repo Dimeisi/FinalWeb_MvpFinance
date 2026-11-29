@@ -1,4 +1,4 @@
--- Üles database schema (PostgreSQL)
+-- ORTAQ database schema (PostgreSQL)
 -- Running this file resets the database: it drops and recreates every table.
 
 DROP TABLE IF EXISTS investments;

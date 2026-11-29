@@ -1,6 +1,6 @@
-# Üles — Product Specification
+# ORTAQ — Product Specification
 
-> **Üles** (Kazakh *үлес* — "share, stake, one's portion") is a two-sided marketplace where
+> **ORTAQ** (Kazakh *ортақ*: "shared, common") is a two-sided marketplace where
 > Kazakhstan's small and medium businesses raise capital by selling equity, and ordinary people
 > invest in them.
 
@@ -12,7 +12,7 @@ Status: **v2: built** · Last updated: 2026-11-27 · Owner: Anushervon Zoirov
 
 | Topic | Decision |
 |---|---|
-| Name | **Üles** |
+| Name | **ORTAQ** |
 | Structure | One public site; the role (investor or business) is chosen at sign-up and changes the menu after login. |
 | Accounts | Login required for actions. **One role per account** (investor *or* business), chosen at registration. |
 | Browsing | Anyone can browse the marketplace and company pages **without logging in**. |
@@ -26,18 +26,22 @@ Status: **v2: built** · Last updated: 2026-11-27 · Owner: Anushervon Zoirov
 
 ## 2. Brand
 
-### Palette — "Bank blue" (chosen 2026-11-29, after looking at iKapitalist, Netcapital, SeedBlink, Companisto)
+### Name and palette — "ORTAQ green"
+
+The name **ORTAQ** (Kazakh *ортақ*: "shared, common") and the green logo come from Dimeisi; the
+layout was chosen after looking at iKapitalist, Netcapital, SeedBlink and Companisto. The logo mark is
+`images/favicon.svg` (also the browser tab icon).
 
 | Role | Light | Dark | Used for |
 |---|---|---|---|
-| Background | `#FFFFFF` | `#0B1220` | Page |
-| Soft band | `#F3F6FB` | `#0F1729` | Alternate sections, table heads, footer |
-| Text | `#0E1A2B` | `#E6EBF3` | Headings and body |
-| Secondary text | `#5A6577` | `#9AA6B8` | Labels, hints |
-| Brand | `#1D4ED8` | `#3B82F6` | Buttons, links, active tab, focus |
-| Progress | `#10B981` | `#34D399` | Funding bars |
+| Background | `#FFFFFF` | `#0A1411` | Page |
+| Soft band | `#F2F7F5` | `#0C1815` | Alternate sections, table heads, footer |
+| Text | `#14231E` | `#E4EEEA` | Headings and body |
+| Secondary text | `#5B6B65` | `#93A89F` | Labels, hints |
+| Brand | `#0F7B5A` | `#2FBF86` | Buttons, links, active tab, focus |
+| Progress | `#22A06B` | `#2FBF86` | Funding bars |
 
-Green and red are reserved for status and numbers: raising green, under review amber, funded grey, errors red.
+Status colours: raising green, under review amber, funded grey, errors red.
 Both themes are defined in `css/styles.css`; R2 switches by adding the class `dark` to `<body>`.
 
 ### Typography
@@ -61,10 +65,10 @@ login the menu changes:
 ### Public
 | Page | File | Content |
 |---|---|---|
-| Home | `index.html` | Hero, platform numbers, 3 companies closest to their goal, industry chart, why Üles, how it works (`#how`) with a share example, "Choose your path" (guests), risks, FAQ. |
+| Home | `index.html` | Hero, platform numbers, 3 companies closest to their goal, industry chart, why ORTAQ, how it works (`#how`) with a share example, "Choose your path" (guests), risks, FAQ. |
 | Explore | `marketplace.html` | Cards from data; search; industry and status filters; sort; days left; save to watchlist. |
 | Company | `company.html?id=…` | Funding panel with days left, tabs Overview / Terms / Risks, equity calculator, Invest button (investors only), similar businesses. |
-| Raise capital | `raise.html` | Round planner (share, fee, money received), bank loan vs Üles table, 4 steps, funded companies, who can apply, fees, FAQ. |
+| Raise capital | `raise.html` | Round planner (share, fee, money received), bank loan vs ORTAQ table, 4 steps, funded companies, who can apply, fees, FAQ. |
 | Profile | `profile.html` | Opened by clicking your name: personal info, password; businesses also edit their listing description. |
 | Log in | `login.html` | Email + password; goes to Explore or Dashboard by role. |
 | Get started | `register.html` | Step 1: "I want to invest" / "I want to raise money". Step 2: details with full validation (18+). |
@@ -106,13 +110,13 @@ login the menu changes:
 ```
 Invest page ──► POST /api/investments          (status: pending)
             ──► payment.html?ref=UL-000123      simulated bank page
-                 · shows amount, recipient "Üles Escrow (demo)", reference
+                 · shows amount, recipient "ORTAQ Escrow (demo)", reference
                  · "Pay" (success) / "Cancel" (failed)
             ──► POST /api/payments/confirm      (status: paid, certificate number issued)
             ──► portfolio.html                  "Download certificate" → GET /api/investments/:id/certificate (PDF)
 ```
 
-- The payment page is a **fictional bank** ("Üles Pay — demo"). It must **not** copy Kaspi, Halyk or
+- The payment page is a **fictional bank** ("ORTAQ Pay — demo"). It must **not** copy Kaspi, Halyk or
   any real bank's name or look.
 - Recipient details use a **placeholder** number (e.g. `+7 700 000 00 00`), never a real personal number:
   the site is public on GitHub Pages and anyone could see or send money to it.
@@ -122,7 +126,7 @@ Invest page ──► POST /api/investments          (status: pending)
 
 ### How it would work for real (after the course)
 
-The planned model — investors pay into an Üles company account, Üles forwards funds to businesses — is
+The planned model — investors pay into an ORTAQ company account, ORTAQ forwards funds to businesses — is
 how equity crowdfunding platforms work, but in Kazakhstan it is a **regulated activity** (holding client
 money and issuing ownership in companies). A real launch would need:
 
@@ -130,7 +134,7 @@ money and issuing ownership in companies). A real launch would need:
    AIFC/AFSA regime) — legal advice required.
 2. A merchant agreement with a bank or payment provider (Kaspi Pay, Halyk ePay, Freedom Pay…) — they
    only sign with registered companies.
-3. A nominal/escrow account so investor money is kept separate from Üles's own money.
+3. A nominal/escrow account so investor money is kept separate from ORTAQ's own money.
 4. Legally valid share transfer: registering new shareholders (for a TOO/LLP, changes to the charter
    and registration with the state register), not just a PDF.
 

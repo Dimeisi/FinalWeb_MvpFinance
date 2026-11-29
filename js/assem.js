@@ -10,7 +10,7 @@
 // language switch and the home page (numbers and featured companies).
 // =====================================================================
 
-const THEME_KEY = 'ules-theme';
+const THEME_KEY = 'ortaq-theme';
 
 // Icons for the theme button (the ICONS object is created in anushervon.js)
 ICONS.moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';

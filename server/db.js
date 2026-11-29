@@ -55,7 +55,7 @@ async function setup() {
     // Demo investor that the team can log in with
     const investor = await client.query(
       `INSERT INTO users (role, full_name, email, phone, birth_date, password_hash)
-       VALUES ('investor', 'Aigerim Sadykova', 'investor@ules.demo', '+77010000001', '1998-04-12', $1)
+       VALUES ('investor', 'Aigerim Sadykova', 'investor@ortaq.demo', '+77010000001', '1998-04-12', $1)
        RETURNING id`,
       [hash]
     );
@@ -64,7 +64,7 @@ async function setup() {
     // Every seeded company needs an owner (a business account)
     const companyIds = {};
     for (const c of companies) {
-      const email = c.id === 3 ? 'business@ules.demo' : `owner${c.id}@ules.demo`;
+      const email = c.id === 3 ? 'business@ortaq.demo' : `owner${c.id}@ortaq.demo`;
       const owner = await client.query(
         `INSERT INTO users (role, full_name, email, phone, birth_date, password_hash)
          VALUES ('business', $1, $2, $3, '1988-01-01', $4) RETURNING id`,
@@ -100,8 +100,8 @@ async function setup() {
 
     await client.query('COMMIT');
     console.log(`Database ready: ${companies.length} companies, demo accounts created.`);
-    console.log(`  Investor: investor@ules.demo / ${DEMO_PASSWORD}`);
-    console.log(`  Business: business@ules.demo / ${DEMO_PASSWORD}  (owns Bilim Lab)`);
+    console.log(`  Investor: investor@ortaq.demo / ${DEMO_PASSWORD}`);
+    console.log(`  Business: business@ortaq.demo / ${DEMO_PASSWORD}  (owns Bilim Lab)`);
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

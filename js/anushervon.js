@@ -32,14 +32,14 @@
 // - opened from GitHub Pages                         → the Render server
 // - opened from a file or VS Code Live Server (5500) → the local server
 // - opened from the server itself (localhost:3000)   → same address, so ""
-const RENDER_URL = 'https://ules-api.onrender.com';
+const RENDER_URL = 'https://ortaq-api.onrender.com';
 const IS_LIVE_SERVER = location.port === '5500' || location.port === '5501';
 const API_BASE = location.hostname.endsWith('github.io')
   ? RENDER_URL
   : location.protocol === 'file:' || IS_LIVE_SERVER ? 'http://localhost:3000' : '';
 
-const TOKEN_KEY = 'ules-token';
-const USER_KEY = 'ules-user';
+const TOKEN_KEY = 'ortaq-token';
+const USER_KEY = 'ortaq-user';
 
 function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -222,7 +222,7 @@ function renderHeader() {
   header.className = 'site-header';
   header.innerHTML = `
     <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="Üles — ${t('nav.home')}">Üles<span>.</span></a>
+      <a class="brand" href="index.html" aria-label="ORTAQ — ${t('nav.home')}"><img src="images/favicon.svg" alt="" width="30" height="30">ORTAQ</a>
       <nav class="main-nav" id="main-nav" aria-label="${t('nav.mainLabel')}"><ul id="nav-links"></ul></nav>
       <div class="header-tools">
         <a class="icon-btn" href="watchlist.html" id="watch-link" aria-label="${t('nav.watchlist')}">
@@ -271,7 +271,7 @@ function renderFooter() {
     <div class="container">
       <div class="footer-inner">
         <div class="footer-about">
-          <a class="brand" href="index.html">Üles<span>.</span></a>
+          <a class="brand" href="index.html"><img src="images/favicon.svg" alt="" width="30" height="30">ORTAQ</a>
           <p data-i18n="footer.about">${t('footer.about')}</p>
         </div>
         <div>
@@ -603,7 +603,7 @@ function initCompanyPage() {
   }
 
   function fillPage() {
-    document.title = `${company.name} — Üles`;
+    document.title = `${company.name} — ORTAQ`;
 
     const mono = byId('c-monogram');
     mono.className = `monogram cover-${company.cover}`;
@@ -724,7 +724,7 @@ function initPortfolioPage() {
       const download = el('button', 'link-btn', t('portfolio.download'));
       download.type = 'button';
       download.addEventListener('click', () => {
-        downloadFile(`/api/investments/${inv.id}/certificate`, `Ules-certificate-${inv.certificate_no}.pdf`)
+        downloadFile(`/api/investments/${inv.id}/certificate`, `ORTAQ-certificate-${inv.certificate_no}.pdf`)
           .catch((err) => showNotice(notice, err.message, 'error'));
       });
       actionCell.append(download);

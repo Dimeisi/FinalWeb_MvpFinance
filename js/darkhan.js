@@ -692,7 +692,7 @@ function initPaymentPage() {
       const download = el('button', 'btn btn-primary', t('portfolio.download'));
       download.type = 'button';
       download.addEventListener('click', () => {
-        downloadFile(`/api/investments/${investmentId}/certificate`, `Ules-certificate-${certificateNo}.pdf`)
+        downloadFile(`/api/investments/${investmentId}/certificate`, `ORTAQ-certificate-${certificateNo}.pdf`)
           .catch((err) => showNotice(notice, err.message, 'error'));
       });
       const portfolio = el('a', 'btn btn-outline', t('pay.toPortfolio'));

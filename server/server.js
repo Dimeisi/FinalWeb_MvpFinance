@@ -1,5 +1,5 @@
 // =====================================================================
-// server.js — the Üles API server (Node.js + Express + PostgreSQL)
+// server.js — the ORTAQ API server (Node.js + Express + PostgreSQL)
 // Locally it also serves the website, so everything runs at
 // http://localhost:3000
 //
@@ -515,7 +515,7 @@ app.get('/api/investments/:id/certificate', investorOnly, async (req, res) => {
 
   const inv = result.rows[0];
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `attachment; filename="Ules-certificate-${inv.certificate_no}.pdf"`);
+  res.setHeader('Content-Disposition', `attachment; filename="ORTAQ-certificate-${inv.certificate_no}.pdf"`);
   writeCertificate(inv, res);
 });
 
@@ -559,7 +559,7 @@ function writeCertificate(inv, stream) {
   doc.opacity(1);
 
   // Wordmark
-  doc.font('bold').fontSize(30).fillColor(INK).text('Üles', 70, 66);
+  doc.font('bold').fontSize(30).fillColor(INK).text('ORTAQ', 70, 66);
   doc.font('regular').fontSize(9).fillColor(MUTED).text('Equity marketplace for Kazakhstan’s small businesses', 70, 104);
   doc.font('regular').fontSize(9).fillColor(MUTED)
     .text(`Certificate No. ${inv.certificate_no}`, W - 300, 74, { width: 230, align: 'right' })
@@ -574,7 +574,7 @@ function writeCertificate(inv, stream) {
     .text('This certifies that', 70, 228)
     .font('bold').fontSize(22).text(inv.full_name, 70, 248)
     .font('regular').fontSize(13)
-    .text(`has invested in ${inv.company_name} (${inv.city}, Kazakhstan) through the Üles platform and holds the share stated below.`, 70, 284, { width: 560 });
+    .text(`has invested in ${inv.company_name} (${inv.city}, Kazakhstan) through the ORTAQ platform and holds the share stated below.`, 70, 284, { width: 560 });
 
   // Key figures
   const figures = [
@@ -625,4 +625,4 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on the server. Please try again.' });
 });
 
-app.listen(PORT, () => console.log(`Üles running at http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`ORTAQ running at http://localhost:${PORT}`));

@@ -13,7 +13,7 @@
 // The header itself (with the buttons) is built in anushervon.js.
 // =====================================================================
 
-const WATCH_KEY = 'ules-watchlist';   // + the user's id, e.g. "ules-watchlist-7"
+const WATCH_KEY = 'ortaq-watchlist';   // + the user's id, e.g. "ortaq-watchlist-7"
 
 // Icons for the burger button (the ICONS object is created in anushervon.js)
 ICONS.menu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -65,7 +65,7 @@ function canWatch() {
 // ---------------------------------------------------------------------
 // Favourites · storage
 // Each investor has their own list: an array of company ids, saved as
-// text in localStorage under "ules-watchlist-<user id>", e.g. "[3,8]".
+// text in localStorage under "ortaq-watchlist-<user id>", e.g. "[3,8]".
 // ---------------------------------------------------------------------
 function watchKey() {
   const user = getUser();

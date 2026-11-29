@@ -5,11 +5,11 @@ Fintech platform connecting Kazakhstan's SMEs with private investors through equ
 
 **Building a new equity investment ecosystem for Small and Medium Enterprises (SMEs) in Kazakhstan.**
 
-> **Üles** (Kazakh *үлес*: "a share") is the working name of the platform.
+> **ORTAQ** (Kazakh *ортақ*: "shared, common") is the working name of the platform.
 
 ## Project Documents
 
-- [Product Specification](docs/SPEC.md): brand (name **Üles**, colours), pages for the investor and business sides, payment and certificate flow, database, API, and the graded JavaScript features.
+- [Product Specification](docs/SPEC.md): brand (name **ORTAQ**, colours), pages for the investor and business sides, payment and certificate flow, database, API, and the graded JavaScript features.
 
 **Stack:** HTML, CSS and vanilla JavaScript in the browser; Node.js + Express + PostgreSQL on the server.
 
@@ -42,18 +42,18 @@ You need Node.js 22+ and PostgreSQL.
    npm run db:setup     # tables + 12 demo companies (deletes old data!)
    npm start
    ```
-4. Open **http://localhost:3000**. Demo accounts (password `demo12345`): `investor@ules.demo`, `business@ules.demo` (owns Bilim Lab).
+4. Open **http://localhost:3000**. Demo accounts (password `demo12345`): `investor@ortaq.demo`, `business@ortaq.demo` (owns Bilim Lab).
 
 Opening an HTML file by double-click also works for browsing: the marketplace then shows the demo companies from `data/companies.js`. Logging in and investing need the server.
 
 ## Put it online
 
-**Server + database (Render, free).** Sign in at [render.com](https://render.com) with GitHub → **New → Blueprint** → this repository, branch `main`. Render reads `render.yaml` and creates `ules-api` and `ules-db`. Fill the database once from your computer: copy **ules-db → Connect → External Database URL**, then
+**Server + database (Render, free).** Sign in at [render.com](https://render.com) with GitHub → **New → Blueprint** → this repository, branch `main`. Render reads `render.yaml` and creates `ortaq-api` and `ortaq-db`. Fill the database once from your computer: copy **ortaq-db → Connect → External Database URL**, then
 ```bash
 cd server
 DATABASE_URL="paste-the-external-url-here" npm run db:setup
 ```
-If the service address is not `https://ules-api.onrender.com`, change `RENDER_URL` at the top of `js/anushervon.js`. The free server sleeps after ~15 minutes and needs 30–50 seconds to wake up, so open the site a minute before the defense. The free database expires after 30 days.
+If the service address is not `https://ortaq-api.onrender.com`, change `RENDER_URL` at the top of `js/anushervon.js`. The free server sleeps after ~15 minutes and needs 30–50 seconds to wake up, so open the site a minute before the defense. The free database expires after 30 days.
 
 **Website (GitHub Pages).** Repository admin only: **Settings → Pages → Deploy from a branch → `main` / root → Save**. The site appears at `https://dimeisi.github.io/FinalWeb_MvpFinance/`.
 
