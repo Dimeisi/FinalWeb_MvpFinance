@@ -13,16 +13,19 @@ Fintech platform connecting Kazakhstan's SMEs with private investors through equ
 
 **Stack:** HTML, CSS and vanilla JavaScript in the browser; Node.js + Express + PostgreSQL on the server.
 
-## Team and graded features
+## Midterm 2 features
 
-Each member's JavaScript is in **one file named after them**. Every page loads all of them. Each member owns one required feature (R1–R4) and one extra.
+Each member owns two features (one required, one extra). Each member's JavaScript is in **one file named after them**; every page loads all of them.
 
-| Member | File | Required | Extra | Also in the file |
+| Member | Feature 1 (required) | Feature 2 (extra) | Page | File |
 |---|---|---|---|---|
-| Anushervon | `js/anushervon.js` | R3 · company cards from data (fetch + async/await), search, industry filter, "nothing found" (+ bonus: Loading + error) | Sort | server calls, header with role-based menu, footer, cards, bar-chart helper, marketplace, company page (+ similar businesses), portfolio (+ chart, contacts), raise page planner |
-| Darkhan | `js/darkhan.js` | R4 · registration form validation (no reload, message per field, success, form cleared, 18+) | Equity calculator (live `input` event) | form helpers, login, sign-up step 1, new listing, dashboard (+ chart, investor contacts), invest, demo payment, certificate download, profile page |
-| Sabina | `js/sabina.js` | R1 · burger menu | Favourites · watchlist for logged-in investors, header counter, saved in localStorage | home page industry chart |
-| Assem | `js/assem.js` | R2 · dark/light theme saved in localStorage | Tabs (company page) + FAQ accordion | scroll animations, EN/RU language switch, home page |
+| Anushervon | R3 · Company cards from data (fetch + async/await), search, industry filter, "nothing found" message | Sort (raised, valuation, name, progress — both directions) | `marketplace.html` | `js/anushervon.js` |
+| Darkhan | R4 · Registration form: no reload, message next to each wrong field, success message, form cleared; topic check: age 18+ | Calculator · live equity share with the `input` event | `register.html`; calculator on `company.html`, `invest.html` | `js/darkhan.js` |
+| Sabina | R1 · Burger menu (opens/closes on the phone, a link click closes it) | Favourites · watchlist with a header counter, saved in localStorage | every page; `watchlist.html` | `js/sabina.js` |
+| Assem | R2 · Dark / light theme on `<body>`, saved in localStorage | Tabs (company page) and accordion (FAQ) | every page; `company.html`, `index.html`, `raise.html` | `js/assem.js` |
+| Bonus | Data loaded with `fetch` + async/await, "Loading…" and error message | | `marketplace.html` | `js/anushervon.js` |
+
+Also in the files (not graded): Anushervon — server calls, header with role-based menu, cards, company page, portfolio, raise-page planner; Darkhan — login, sign-up steps, new listing, dashboard, invest, payment, profile; Sabina — home page industry chart; Assem — scroll animations, EN/RU switch, home page.
 
 Shared: `js/translations.js` (English/Russian text), `data/companies.js` (12 demo companies), `css/styles.css`.
 
