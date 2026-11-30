@@ -32,7 +32,7 @@
 // - opened from GitHub Pages                         → the Render server
 // - opened from a file or VS Code Live Server (5500) → the local server
 // - opened from the server itself (localhost:3000)   → same address, so ""
-const RENDER_URL = 'https://ortaq-api.onrender.com';
+const RENDER_URL = 'https://ortaq-api-e7dy.onrender.com';
 const IS_LIVE_SERVER = location.port === '5500' || location.port === '5501';
 const API_BASE = location.hostname.endsWith('github.io')
   ? RENDER_URL
