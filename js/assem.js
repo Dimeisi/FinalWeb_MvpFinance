@@ -4,7 +4,7 @@
 // Graded features:
 //   R2   · Dark / light theme, remembered in localStorage
 //   Tabs · Tabs on the company page (Overview / Terms / Risks) and the
-//          FAQ accordion on the home, about and raise pages
+//          FAQ accordion on the home and raise pages
 //
 // Also: sections that appear smoothly while scrolling, the EN / RU
 // language switch and the home page (numbers and featured companies).

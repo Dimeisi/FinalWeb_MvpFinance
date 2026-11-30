@@ -358,7 +358,7 @@ function createDeadline(company) {
   return el('span', 'days', text);
 }
 
-// The funding bar made of 20 "shares"
+// The green funding bar: its width (--pct) is the % raised, set in CSS
 function createShareBar(company) {
   const bar = el('div', 'share-bar');
   bar.style.setProperty('--pct', `${progressOf(company)}%`);
