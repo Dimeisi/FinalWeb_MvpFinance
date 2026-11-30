@@ -53,7 +53,7 @@ Opening an HTML file by double-click also works for browsing: the marketplace th
 cd server
 DATABASE_URL="paste-the-external-url-here" npm run db:setup
 ```
-If the service address is not `https://ortaq-api.onrender.com`, change `RENDER_URL` at the top of `js/anushervon.js`. The free server sleeps after ~15 minutes and needs 30–50 seconds to wake up, so open the site a minute before the defense. The free database expires after 30 days.
+If the service address is not `https://ortaq-api-e7dy.onrender.com`, change `RENDER_URL` at the top of `js/anushervon.js`. The free server sleeps after ~15 minutes and needs 30–50 seconds to wake up, so open the site a minute before the defense. The free database expires after 30 days.
 
 **Website (GitHub Pages).** Repository admin only: **Settings → Pages → Deploy from a branch → `main` / root → Save**. The site appears at `https://dimeisi.github.io/FinalWeb_MvpFinance/`.
 
