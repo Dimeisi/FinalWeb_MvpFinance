@@ -1,13 +1,13 @@
 {
-  "name": "ules-server",
+  "name": "ortaq-server",
   "version": "1.0.0",
-  "description": "API and database for Üles — equity marketplace for Kazakhstan's small businesses",
-  "main": "index.js",
+  "description": "API and database for ORTAQ — equity marketplace for Kazakhstan's small businesses",
+  "main": "server.js",
   "private": true,
   "scripts": {
-    "start": "node --env-file-if-exists=.env index.js",
-    "dev": "node --watch --env-file-if-exists=.env index.js",
-    "db:setup": "node --env-file-if-exists=.env db/setup.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "db:setup": "node --env-file-if-exists=.env db.js"
   },
   "engines": {
     "node": ">=22"

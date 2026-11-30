@@ -1,4 +1,4 @@
--- Üles database schema (PostgreSQL)
+-- ORTAQ database schema (PostgreSQL)
 -- Running this file resets the database: it drops and recreates every table.
 
 DROP TABLE IF EXISTS investments;
@@ -38,6 +38,7 @@ CREATE TABLE companies (
   status          TEXT        NOT NULL DEFAULT 'under_review'
                   CHECK (status IN ('under_review', 'raising', 'funded', 'closed')),
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  closes_at       DATE        NOT NULL DEFAULT (now() + interval '60 days'),  -- last day of the round
   approved_at     TIMESTAMPTZ
 );
 

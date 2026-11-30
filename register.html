@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create an account — Üles</title>
+  <title>Create an account — ORTAQ</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <script src="js/i18n.js" defer></script>
-  <script src="js/api.js" defer></script>
-  <script src="js/common.js" defer></script>
-  <script src="js/forms.js" defer></script>
-  <script src="js/register.js" defer></script>
+  <script src="js/translations.js" defer></script>
+  <script src="data/companies.js" defer></script>
+  <script src="js/anushervon.js" defer></script>
+  <script src="js/darkhan.js" defer></script>
+  <script src="js/sabina.js" defer></script>
+  <script src="js/assem.js" defer></script>
 </head>
-<body data-side="any">
+<body>
   <main>
     <div class="container form-page">
       <header class="page-head">
@@ -25,23 +26,29 @@
 
       <div id="register-notice"></div>
 
-      <form id="register-form" class="form-grid" novalidate>
-        <fieldset class="field">
-          <legend data-i18n="register.role">I want to</legend>
+      <form id="register-form" novalidate>
+        <!-- Step 1: who are you? -->
+        <fieldset class="step" id="step-role">
+          <legend class="step-title" data-i18n="register.step1">Step 1 of 2 · What do you want to do?</legend>
           <div class="role-picker">
             <label class="role-option">
-              <input type="radio" name="role" value="investor" checked>
-              <span data-i18n="register.roleInvestor">Invest</span>
-              <small data-i18n="register.roleInvestorHint">Buy shares in businesses</small>
+              <input type="radio" name="role" value="investor">
+              <strong data-i18n="register.roleInvestor">I want to invest</strong>
+              <small data-i18n="register.roleInvestorHint">Buy shares in Kazakh small businesses and track them in a portfolio.</small>
             </label>
             <label class="role-option">
               <input type="radio" name="role" value="business">
-              <span data-i18n="register.roleBusiness">Raise capital</span>
-              <small data-i18n="register.roleBusinessHint">List my company</small>
+              <strong data-i18n="register.roleBusiness">I want to raise money</strong>
+              <small data-i18n="register.roleBusinessHint">List my company, offer a share and follow investors in a dashboard.</small>
             </label>
           </div>
+          <p class="field-error" id="role-error"></p>
+          <button class="btn btn-primary" type="button" id="role-next" data-i18n="register.next">Continue</button>
         </fieldset>
 
+        <!-- Step 2: details -->
+        <div class="step form-grid hidden" id="step-details">
+          <p class="step-title"><span data-i18n="register.step2">Step 2 of 2 · Your details</span> · <button class="link-btn" type="button" id="role-back" data-i18n="register.back">Change role</button></p>
         <div class="field">
           <label for="full-name" data-i18n="form.fullName">Full name</label>
           <input id="full-name" name="full_name" type="text" autocomplete="name" required>
@@ -83,11 +90,12 @@
         </div>
 
         <div class="field">
-          <label class="check"><input type="checkbox" id="terms" name="terms"> <span data-i18n="register.terms">I understand Üles is a student demo and no real investments are made.</span></label>
+          <label class="check"><input type="checkbox" id="terms" name="terms"> <span data-i18n="register.terms">I understand ORTAQ is a student demo and no real investments are made.</span></label>
           <p class="field-error" id="terms-error"></p>
         </div>
 
         <button class="btn btn-primary" type="submit" id="register-btn" data-i18n="register.submit">Create account</button>
+        </div>
       </form>
       <p class="auth-switch"><span data-i18n="register.haveAccount">Already have an account?</span> <a href="login.html" id="login-link" data-i18n="header.login">Log in</a></p>
     </div>
