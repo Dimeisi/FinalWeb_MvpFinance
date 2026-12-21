@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<!--
+  ORTAQ — pitch slides for the final defense (5 minutes).
+  This page is the source of docs/presentation.pdf. To change a slide, edit
+  this file, open it in Chrome, press Print, choose "Save as PDF",
+  Layout: Landscape, Margins: None, and turn on "Background graphics".
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ORTAQ — pitch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <style>
+    @page { size: 1280px 720px; margin: 0; }
+    :root { --paper: #F6F3ED; --ink: #1A1C1A; --muted: #5C5F59; --line: #E3DDD2; --green: #0F7B5A; --soft: #EEE9E0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #888; }
+    body { font-family: "Inter", Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .slide { position: relative; width: 1280px; height: 720px; margin: 0 auto 24px; padding: 64px 80px; overflow: hidden; background: var(--paper); page-break-after: always; break-after: page; }
+    @media print { html, body { background: none; } .slide { margin: 0; } }
+    h1, h2 { margin: 0; letter-spacing: -0.035em; line-height: 1.02; }
+    h1 { font-size: 92px; }
+    h2 { font-size: 54px; margin-bottom: 28px; }
+    em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+    p { margin: 0; }
+    .kicker { font-size: 18px; font-weight: 600; color: var(--green); margin-bottom: 18px; }
+    .who { position: absolute; right: 80px; top: 64px; font-size: 15px; color: var(--muted); }
+    .num { position: absolute; left: 80px; bottom: 36px; font-size: 14px; color: var(--muted); }
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 26px; letter-spacing: -0.03em; }
+
+    /* 1 · title on a photo */
+    .cover { padding: 0; color: #fff; display: flex; align-items: flex-end; }
+    .cover img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,8,.85), rgba(10,10,8,.2) 60%), linear-gradient(to right, rgba(10,10,8,.5), transparent 65%); }
+    .cover .inner { position: relative; z-index: 1; padding: 64px 80px; width: 100%; }
+    .cover .logo { position: absolute; top: 56px; left: 80px; z-index: 1; color: #fff; }
+    .cover h1 { max-width: 12ch; }
+    .cover .lead { font-size: 24px; margin-top: 22px; max-width: 44ch; color: rgba(255,255,255,.9); line-height: 1.4; }
+    .team { display: flex; gap: 36px; margin-top: 40px; font-size: 17px; }
+    .team b { display: block; font-size: 19px; }
+    .team span { color: rgba(255,255,255,.75); }
+
+    /* 2 · demo steps */
+    .steps { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 48px; counter-reset: s; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 56px 1fr; padding-top: 16px; border-top: 1px solid var(--line); font-size: 21px; line-height: 1.4; }
+    .steps li::before { content: counter(s, decimal-leading-zero); font-family: "Instrument Serif", serif; font-style: italic; font-size: 38px; line-height: 1; color: var(--green); }
+    .steps small { display: block; color: var(--muted); font-size: 15px; margin-top: 4px; }
+
+    /* 3 · tables */
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .card { background: #fff; border-radius: 20px; padding: 22px 28px; }
+    .card h3 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.02em; }
+    .card .sub { color: var(--muted); font-size: 16px; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+    td:first-child { font-family: ui-monospace, Menlo, monospace; font-size: 15px; width: 30%; }
+    td:nth-child(2) { font-family: ui-monospace, Menlo, monospace; font-size: 14px; color: var(--green); width: 25%; }
+    td:last-child { color: var(--muted); }
+    .foot { margin-top: 18px; font-size: 17px; color: var(--muted); }
+    .slide.tight h2 { margin-bottom: 22px; }
+
+    /* 4 · routes */
+    .routes td:first-child { width: 11%; font-weight: 700; color: var(--ink); }
+    .routes td:nth-child(2) { width: 34%; color: var(--ink); font-size: 16px; }
+    .routes td:nth-child(3) { font-family: inherit; color: var(--muted); font-size: 18px; }
+    .routes td:last-child { width: 16%; font-family: ui-monospace, Menlo, monospace; color: var(--green); text-align: right; }
+    .routes td { padding: 14px 0; font-size: 18px; }
+    .flow { display: flex; align-items: center; gap: 14px; margin-top: 30px; font-size: 18px; }
+    .flow span { background: #fff; border-radius: 999px; padding: 10px 18px; font-weight: 600; }
+    .flow i { font-style: normal; color: var(--muted); }
+
+    /* 5 · fix */
+    .fix { display: grid; grid-template-columns: 1fr 470px; gap: 48px; align-items: start; }
+    .fix ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; font-size: 20px; line-height: 1.4; }
+    .fix li { padding-top: 14px; border-top: 1px solid var(--line); }
+    .fix li b { display: block; }
+    .fix li span { color: var(--muted); font-size: 17px; }
+    .phones { display: flex; gap: 20px; }
+    .phones img { width: 225px; border-radius: 26px; border: 8px solid var(--ink); background: #fff; }
+
+    /* 6 · closing */
+    .closing { background: var(--ink); color: #ECE8DF; }
+    .closing h2 { color: #fff; }
+    .closing .two { gap: 64px; }
+    .closing h3 { font-size: 22px; margin: 0 0 14px; color: #8FD6B4; font-weight: 600; }
+    .closing ul { margin: 0; padding-left: 22px; display: grid; gap: 12px; font-size: 21px; line-height: 1.4; }
+    .closing .num, .closing .who { color: #A4A69D; }
+    .thanks { position: absolute; right: 80px; bottom: 56px; font-family: "Instrument Serif", serif; font-style: italic; font-size: 56px; color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- 1 · The idea (30 s) -->
+<section class="slide cover">
+  <img class="bg" src="../images/photos/hero-home.webp" alt="">
+  <span class="logo"><img src="../images/favicon.svg" width="34" height="34" alt="">ORTAQ</span>
+  <div class="inner">
+    <h1>Own a share of <em>the shop</em> down your street.</h1>
+    <p class="lead">An equity marketplace for Kazakhstan's small businesses: a bakery or a clinic sells a small share of the company, and ordinary people buy it online from ₸25,000.</p>
+    <div class="team">
+      <div><b>Anushervon Zoirov</b><span>cards, server, admin</span></div>
+      <div><b>Darkhan Narbayev</b><span>forms, registration</span></div>
+      <div><b>Sabina Asylbek</b><span>menu, watchlist</span></div>
+      <div><b>Asem Seydaly</b><span>theme, home, rounds</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Live demo (2 min 30 s) -->
+<section class="slide">
+  <p class="kicker">Live demo · localhost:3000</p>
+  <h2>Three people use ORTAQ: <em>investors,</em> businesses and admins.</h2>
+  <ol class="steps">
+    <li><div>Cards load from the database; search “bakery”, pick an industry<small>Sabina · marketplace, burger menu on a phone</small></div></li>
+    <li><div>Send the registration form empty, then correctly<small>Darkhan · red messages from the browser, then “Account created”</small></div></li>
+    <li><div>The new registration is on top of the admin page<small>Darkhan · admin → Registrations</small></div></li>
+    <li><div>Add a company in admin, find it on the website, delete it<small>Anushervon · admin → Companies</small></div></li>
+    <li><div>Dark theme, Russian, a company page with tabs<small>Asem · works on every page</small></div></li>
+    <li><div>Restart the server: everything is still there<small>the data lives in PostgreSQL, not in memory</small></div></li>
+  </ol>
+  <p class="num">2 / 6</p>
+</section>
+
+<!-- 3 · Under the hood: the two tables -->
+<section class="slide tight">
+  <p class="kicker">Under the hood · PostgreSQL</p>
+  <h2>Two main tables, <em>sixteen</em> in all.</h2>
+  <div class="two">
+    <div class="card">
+      <h3>companies</h3>
+      <p class="sub">the cards on the marketplace · 1,100 rows</p>
+      <table>
+        <tr><td>id</td><td>SERIAL</td><td>primary key</td></tr>
+        <tr><td>owner_id</td><td>INTEGER</td><td>founder, foreign key to users</td></tr>
+        <tr><td>name</td><td>TEXT</td><td>NOT NULL, 2+ characters</td></tr>
+        <tr><td>industry</td><td>TEXT</td><td>one of the industries table</td></tr>
+        <tr><td>tagline</td><td>TEXT</td><td>CHECK 10–80 characters</td></tr>
+        <tr><td>founded_year</td><td>SMALLINT</td><td>1990 or later</td></tr>
+        <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>when it was added</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>users</h3>
+      <p class="sub">what visitors send with the form · 2,604 rows</p>
+      <table>
+        <tr><td>id</td><td>SERIAL</td><td>primary key</td></tr>
+        <tr><td>role</td><td>TEXT</td><td>investor, business or admin</td></tr>
+        <tr><td>first_name</td><td>TEXT</td><td>NOT NULL, 2+ characters</td></tr>
+        <tr><td>email</td><td>TEXT</td><td>UNIQUE, must look like an email</td></tr>
+        <tr><td>phone</td><td>TEXT</td><td>UNIQUE, +77 and 9 digits</td></tr>
+        <tr><td>birth_date</td><td>DATE</td><td>CHECK 18 or older</td></tr>
+        <tr><td>password_hash</td><td>TEXT</td><td>bcrypt, never the password</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="foot">Money terms live in funding_rounds; investments, payments and certificates follow. Money is NUMERIC(14,2), never FLOAT.</p>
+  <p class="num">3 / 6</p>
+</section>
+
+<!-- 4 · Under the hood: the five routes -->
+<section class="slide">
+  <p class="kicker">Under the hood · Node.js + Express</p>
+  <h2>Five routes, <em>JSON</em> in and out.</h2>
+  <table class="routes">
+    <tr><td>GET</td><td>/api/companies</td><td>all cards, with search and filters</td><td>200</td></tr>
+    <tr><td>POST</td><td>/api/admin/companies</td><td>adds a company (admin page)</td><td>201 / 400</td></tr>
+    <tr><td>DELETE</td><td>/api/admin/companies/:id</td><td>deletes a company nobody invested in</td><td>204 / 404</td></tr>
+    <tr><td>POST</td><td>/api/auth/register</td><td>saves the registration form</td><td>201 / 400</td></tr>
+    <tr><td>GET</td><td>/api/admin/users</td><td>all registrations, newest first</td><td>200</td></tr>
+  </table>
+  <div class="flow"><span>Browser · fetch + await</span><i>→</i><span>Express · checks again, 400 if wrong</span><i>→</i><span>PostgreSQL · $1, $2 placeholders</span></div>
+  <p class="num">4 / 6</p>
+</section>
+
+<!-- 5 · What we fixed from the feedback -->
+<section class="slide">
+  <p class="kicker">Fixed from the feedback</p>
+  <h2>The site was hard to use <em>on a phone.</em></h2>
+  <div class="fix">
+    <ul>
+      <li><b>The header did not fit at 320px</b><span>The ☰ button was pushed off the screen, so the phone zoomed the page out. Smaller header below 400px; every page checked at 320, 360 and 375px.</span></li>
+      <li><b>Buttons were too small for a thumb</b><span>Every button, chip and tab is now at least 40px high; bigger tick boxes.</span></li>
+      <li><b>Long lists and tables</b><span>Shorter cards, two numbers per row, tables turn into cards, filters side by side.</span></li>
+    </ul>
+    <div class="phones">
+      <img src="slides/phone-home.webp" alt="The home page on a phone">
+      <img src="slides/phone-market.webp" alt="The marketplace on a phone">
+    </div>
+  </div>
+  <p class="num">5 / 6</p>
+</section>
+
+<!-- 6 · Closing (30 s) -->
+<section class="slide closing">
+  <p class="kicker" style="color:#8FD6B4">Closing</p>
+  <h2>What was hard, and <em>what we learned.</em></h2>
+  <div class="two">
+    <div>
+      <h3>Hardest</h3>
+      <ul>
+        <li>Rules about money in the database itself: no round can be overfunded</li>
+        <li>Four people's code working together in one site</li>
+        <li>Making every page work on a 320px phone</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Learned</h3>
+      <ul>
+        <li>Placeholders stop SQL injection</li>
+        <li>await, response.ok and honest error messages</li>
+        <li>Branches and pull requests in git</li>
+      </ul>
+    </div>
+  </div>
+  <p class="thanks">Rahmet!</p>
+  <p class="num">6 / 6</p>
+</section>
+
+</body>
+</html>

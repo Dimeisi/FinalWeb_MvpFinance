@@ -7,16 +7,16 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme-boot.js"></script>
   <script src="js/translations.js" defer></script>
-  <script src="data/companies.js" defer></script>
   <script src="js/anushervon.js" defer></script>
   <script src="js/darkhan.js" defer></script>
   <script src="js/sabina.js" defer></script>
   <script src="js/assem.js" defer></script>
 </head>
-<body>
+<body data-page="company">
   <main>
     <div class="container">
       <p class="loading" id="loading" data-i18n="common.loading">Loading…</p>
@@ -24,15 +24,16 @@
 
       <article id="company" class="hidden">
         <header class="company-hero">
-          <p><a href="marketplace.html" data-i18n="company.back">All businesses</a></p>
-          <div class="company-hero-top">
-            <span class="monogram" id="c-monogram" aria-hidden="true"></span>
-            <div>
-              <h1 id="c-name"></h1>
+          <p class="back-link"><a href="marketplace.html" data-i18n="company.back">All businesses</a></p>
+          <!-- Cover photo with the name on it (the photo comes from the company's industry) -->
+          <div class="company-cover">
+            <img id="c-cover" src="" alt="" width="1600" height="1067">
+            <div class="company-cover-text">
               <p class="card-meta" id="c-meta"></p>
+              <h1 id="c-name"></h1>
+              <p class="tagline" id="c-tagline"></p>
             </div>
           </div>
-          <p class="tagline" id="c-tagline"></p>
         </header>
 
         <div class="company-layout">
@@ -65,7 +66,10 @@
                 <div><dt data-i18n="card.min">Minimum</dt><dd id="c-min"></dd></div>
                 <div><dt data-i18n="company.closes">Round closes</dt><dd id="c-closes"></dd></div>
                 <div><dt data-i18n="company.instrument">Instrument</dt><dd data-i18n="company.instrumentValue">Ordinary shares</dd></div>
+                <div><dt data-i18n="company.round">Round</dt><dd id="c-round"></dd></div>
               </dl>
+              <h3 data-i18n="company.history">Funding history</h3>
+              <div class="table-wrap" id="c-rounds"></div>
             </section>
 
             <section class="tab-panel hidden" id="panel-risks" role="tabpanel" aria-labelledby="tab-risks">

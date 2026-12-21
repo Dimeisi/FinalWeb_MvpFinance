@@ -8,33 +8,41 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme-boot.js"></script>
   <script src="js/translations.js" defer></script>
-  <script src="data/companies.js" defer></script>
   <script src="js/anushervon.js" defer></script>
   <script src="js/darkhan.js" defer></script>
   <script src="js/sabina.js" defer></script>
   <script src="js/assem.js" defer></script>
 </head>
-<body>
+<body data-page="raise">
   <main>
-    <section class="hero">
-      <div class="container hero-inner">
-        <div class="hero-text">
-          <h1 data-i18n="biz.title">Grow your business with money from people who want you to succeed.</h1>
-          <p class="hero-lead" data-i18n="biz.lead">Banks ask for collateral. On ORTAQ you offer a share of your company instead.</p>
-          <div class="actions">
-            <a class="btn btn-primary btn-lg" href="register.html?role=business" data-for="guest" data-i18n="biz.signup">Create a business account</a>
-            <a class="btn btn-primary btn-lg" href="dashboard.html" data-for="business" data-i18n="biz.toDashboard">Open my dashboard</a>
-            <a class="btn btn-outline btn-lg" href="#plan" data-i18n="biz.planCta">Plan your round</a>
+    <section class="photo-hero">
+      <div class="container">
+        <div class="photo-hero-frame">
+          <img class="photo-hero-img" src="images/photos/hero-raise.webp"
+               srcset="images/photos/hero-raise-sm.webp 1000w, images/photos/hero-raise.webp 2000w"
+               sizes="(max-width: 1200px) 100vw, 1200px" width="2000" height="1125" fetchpriority="high"
+               alt="" data-i18n-alt="biz.heroAlt">
+          <div class="photo-hero-content">
+            <h1><span data-i18n="biz.title1">Grow your business with money from people who</span> <em data-i18n="biz.titleEm">want you to succeed.</em></h1>
+            <p class="hero-lead" data-i18n="biz.lead">Banks ask for collateral. On ORTAQ you offer a share of your company instead.</p>
+            <div class="actions hero-actions">
+              <a class="btn btn-light btn-lg" href="register.html?role=business" data-for="guest" data-i18n="biz.signup">Create a business account</a>
+              <a class="btn btn-light btn-lg" href="dashboard.html" data-for="business" data-i18n="biz.toDashboard">Open my dashboard</a>
+              <a class="btn btn-outline btn-lg" href="#plan" data-i18n="biz.planCta">Plan your round</a>
+            </div>
           </div>
         </div>
-        <dl class="stats">
-          <div><dt data-i18n="biz.statFee">Fee only if you succeed</dt><dd>5%</dd></div>
-          <div><dt data-i18n="biz.statEquity">Share you can offer</dt><dd>1–49%</dd></div>
-          <div><dt data-i18n="biz.statReview">Listing review (demo)</dt><dd data-i18n="biz.statReviewValue">1 min</dd></div>
-        </dl>
+        <div class="trust-row">
+          <dl class="hero-stats">
+            <div><dd>5%</dd><dt data-i18n="biz.statFee">Fee only if you succeed</dt></div>
+            <div><dd>1–49%</dd><dt data-i18n="biz.statEquity">Share you can offer</dt></div>
+            <div><dd data-i18n="biz.statReviewValue">An ORTAQ admin</dd><dt data-i18n="biz.statReview">Every listing is checked by</dt></div>
+          </dl>
+        </div>
       </div>
     </section>
 
@@ -74,11 +82,11 @@
           <table class="compare">
             <thead><tr><th scope="col"></th><th scope="col" data-i18n="biz.colBank">Bank loan</th><th scope="col" data-i18n="biz.colOrtaq">ORTAQ round</th></tr></thead>
             <tbody>
-              <tr><th scope="row" data-i18n="biz.rowCollateral">Collateral</th><td data-i18n="biz.bankCollateral">Property or equipment</td><td data-i18n="biz.ulesCollateral">Not needed</td></tr>
-              <tr><th scope="row" data-i18n="biz.rowMonthly">Monthly payments</th><td data-i18n="biz.bankMonthly">From the first month, with interest</td><td data-i18n="biz.ulesMonthly">None</td></tr>
-              <tr><th scope="row" data-i18n="biz.rowGive">What you give</th><td data-i18n="biz.bankGive">Interest, often 20%+ a year</td><td data-i18n="biz.ulesGive">A share of 1–49%</td></tr>
-              <tr><th scope="row" data-i18n="biz.rowFail">If the goal is not reached</th><td data-i18n="biz.bankFail">Not applicable</td><td data-i18n="biz.ulesFail">Investors get refunds, you pay nothing</td></tr>
-              <tr><th scope="row" data-i18n="biz.rowBonus">Extra value</th><td data-i18n="biz.bankBonus">—</td><td data-i18n="biz.ulesBonus">Investors become customers and promoters</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowCollateral">Collateral</th><td data-i18n="biz.bankCollateral">Property or equipment</td><td data-i18n="biz.ortaqCollateral">Not needed</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowMonthly">Monthly payments</th><td data-i18n="biz.bankMonthly">From the first month, with interest</td><td data-i18n="biz.ortaqMonthly">None</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowGive">What you give</th><td data-i18n="biz.bankGive">Interest, often 20%+ a year</td><td data-i18n="biz.ortaqGive">A share of 1–49%</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowFail">If the goal is not reached</th><td data-i18n="biz.bankFail">Not applicable</td><td data-i18n="biz.ortaqFail">Investors get refunds, you pay nothing</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowBonus">Extra value</th><td data-i18n="biz.bankBonus">—</td><td data-i18n="biz.ortaqBonus">Investors become customers and promoters</td></tr>
             </tbody>
           </table>
         </div>

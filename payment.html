@@ -7,16 +7,16 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme-boot.js"></script>
   <script src="js/translations.js" defer></script>
-  <script src="data/companies.js" defer></script>
   <script src="js/anushervon.js" defer></script>
   <script src="js/darkhan.js" defer></script>
   <script src="js/sabina.js" defer></script>
   <script src="js/assem.js" defer></script>
 </head>
-<body>
+<body data-page="payment">
   <main>
     <div class="container">
       <div class="pay-page">
@@ -25,7 +25,7 @@
         <!-- Simulated bank page. In a real launch this step happens on the bank's own website. -->
         <section class="panel pay-card hidden" id="pay-card" aria-labelledby="pay-title">
           <div class="pay-head">
-            <b id="pay-title">ORTAQ Pay</b>
+            <h1 id="pay-title">ORTAQ Pay</h1>
             <span class="demo-badge" data-i18n="pay.demo">Demo</span>
           </div>
           <div class="pay-body">

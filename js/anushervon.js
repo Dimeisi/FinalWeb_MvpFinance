@@ -2,10 +2,11 @@
 // anushervon.js — owner: Anushervon
 //
 // Graded features:
-//   R3   · Company cards built from data (fetch + async/await), search,
-//          industry filter, "nothing found" message      → marketplace.html
-//   Sort · Sort the cards by raised, valuation, name (both ways)
-//   Bonus· Data loaded with fetch + "Loading…" + error message
+//   R3   · Company cards loaded from the server (fetch + async/await),
+//          search, industry and status filter, "nothing found" message,
+//          "Loading…" and an error message           → marketplace.html
+//   Sort · Sort the cards (recommended, newest, raised, valuation,
+//          progress, name — both ways)                → marketplace.html
 //
 // Also the core that every page needs:
 //   1. Talking to the server (api) and remembering who is logged in
@@ -13,14 +14,12 @@
 //   3. Header (menu depends on the role), footer, account area
 //   4. Company cards
 //   5. Pages: marketplace, company, portfolio, raise
-//   6. Start: runs when the page has loaded
 //
 // Script order on every page (all with defer):
-//   translations.js → data/companies.js → anushervon.js → darkhan.js →
-//   sabina.js → assem.js
-// Each file only DEFINES functions at the top level and starts its
-// pages inside "DOMContentLoaded", so every function from every file
-// already exists when the pages start.
+//   translations.js → anushervon.js → darkhan.js → sabina.js → assem.js
+// Each file only DEFINES functions at the top level. assem.js (loaded
+// last) starts everything when the page has loaded: the header first,
+// then the page's own start function, chosen by <body data-page="…">.
 // =====================================================================
 
 
@@ -29,9 +28,9 @@
 // =====================================================================
 
 // Where the server lives:
-// - opened from GitHub Pages                         → the Render server
-// - opened from a file or VS Code Live Server (5500) → the local server
 // - opened from the server itself (localhost:3000)   → same address, so ""
+// - opened from a file or VS Code Live Server (5500) → the local server
+// - opened from GitHub Pages (the online copy)       → the Render server
 const RENDER_URL = 'https://ortaq-api-e7dy.onrender.com';
 const IS_LIVE_SERVER = location.port === '5500' || location.port === '5501';
 const API_BASE = location.hostname.endsWith('github.io')
@@ -96,13 +95,30 @@ async function api(path, options = {}) {
   }
   return data;
 }
+// Download a file (the PDF certificate) that needs the login token.
+async function downloadFile(path, fileName) {
+  const response = await fetch(API_BASE + path, {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  });
+  if (!response.ok) throw new ApiError(t('error.generic'), response.status);
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 
 // =====================================================================
-// 2. Helpers used by everyone's pages
+// 2. Small helpers
 // =====================================================================
 
-// Icons used in the header and on cards. sabina.js adds menu/close,
-// assem.js adds sun/moon.
+// Icons used in the header and on cards. sabina.js adds menu/close, assem.js adds sun/moon.
 const ICONS = {
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>',
 };
@@ -207,9 +223,13 @@ const NAV = {
     { href: 'listing-new.html', key: 'nav.myListing' },
     { href: 'raise.html', key: 'nav.raise' },
   ],
+  admin: [
+    { href: 'admin/index.html', key: 'nav.admin' },
+    { href: 'marketplace.html', key: 'nav.explore' },
+  ],
 };
 
-// "guest", "investor" or "business"
+// "guest", "investor", "business" or "admin"
 function getRole() {
   const user = getUser();
   return user ? user.role : 'guest';
@@ -221,20 +241,23 @@ function renderHeader() {
   const header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML = `
+    <a class="skip-link" href="#main">${t('header.skip')}</a>
     <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="ORTAQ — ${t('nav.home')}"><img src="images/favicon.svg" alt="" width="30" height="30">ORTAQ</a>
+      <a class="brand" href="index.html" aria-label="ORTAQ — ${t('nav.home')}"><img src="images/favicon.svg" alt="" width="30" height="30"><span class="brand-name">ORTAQ</span></a>
       <nav class="main-nav" id="main-nav" aria-label="${t('nav.mainLabel')}"><ul id="nav-links"></ul></nav>
       <div class="header-tools">
         <a class="icon-btn" href="watchlist.html" id="watch-link" aria-label="${t('nav.watchlist')}">
           ${ICONS.heart}<span class="watch-count hidden" id="watch-count">0</span>
         </a>
-        <button class="icon-btn" type="button" id="lang-toggle" aria-label="${t('header.language')}">${t('header.langButton')}</button>
+        <button class="icon-btn" type="button" id="lang-toggle" aria-label="${t('header.langButton')}: ${t('header.language')}">${t('header.langButton')}</button>
         <button class="icon-btn" type="button" id="theme-toggle" aria-label="${t('header.theme')}"></button>
         <div class="account" id="account"></div>
         <button class="icon-btn burger" type="button" id="burger" aria-controls="main-nav" aria-expanded="false" aria-label="${t('header.menu')}">${ICONS.menu}</button>
       </div>
     </div>`;
   document.body.prepend(header);
+  const main = document.querySelector('main');
+  if (main && !main.id) main.id = 'main';   // target of the skip link
   renderNav();
 }
 
@@ -275,7 +298,7 @@ function renderFooter() {
           <p data-i18n="footer.about">${t('footer.about')}</p>
         </div>
         <div>
-          <h3 data-i18n="nav.investors">${t('nav.investors')}</h3>
+          <h2 class="footer-title" data-i18n="nav.investors">${t('nav.investors')}</h2>
           <ul>
             <li><a href="marketplace.html" data-i18n="nav.explore">${t('nav.explore')}</a></li>
             <li><a href="watchlist.html" data-i18n="nav.watchlist">${t('nav.watchlist')}</a></li>
@@ -283,7 +306,7 @@ function renderFooter() {
           </ul>
         </div>
         <div>
-          <h3 data-i18n="nav.businesses">${t('nav.businesses')}</h3>
+          <h2 class="footer-title" data-i18n="nav.businesses">${t('nav.businesses')}</h2>
           <ul>
             <li><a href="raise.html" data-i18n="nav.raise">${t('nav.raise')}</a></li>
             <li><a href="listing-new.html" data-i18n="nav.myListing">${t('nav.myListing')}</a></li>
@@ -304,7 +327,7 @@ function renderAccount() {
 
   if (user) {
     // The name opens the profile page. textContent, never innerHTML for user text.
-    const name = el('a', 'account-name', user.full_name.split(' ')[0]);
+    const name = el('a', 'account-name', user.first_name);
     name.href = 'profile.html';
     name.title = t('profile.title');
     const logout = el('button', 'btn btn-outline', t('header.logout'));
@@ -325,20 +348,32 @@ function renderAccount() {
 
 
 // =====================================================================
-// 4. Company cards (used by the marketplace, watchlist and dashboard)
+// 4. Company cards
+// =====================================================================
+
+// =====================================================================
+// Company cards (marketplace, watchlist, home page, company page)
+// A "company" here is a row of the company_cards view: the company plus
+// its latest public round (goal, raised, investor_count, progress_pct, …).
 // =====================================================================
 
 const INDUSTRIES = ['food', 'tech', 'health', 'education', 'energy', 'agriculture',
   'retail', 'tourism', 'logistics', 'construction'];
 
-// Percentage of the funding goal that has been raised (0–100)
+
+// Percentage of the funding goal that has been raised (0–100), calculated by the database
 function progressOf(company) {
-  return Math.min(100, Math.round((company.raised / company.funding_goal) * 100));
+  return Math.min(100, Math.round(company.progress_pct));
 }
 
 // Equity the company offers in this round, in percent
 function equityOffered(company) {
   return (company.funding_goal / company.valuation) * 100;
+}
+
+// The city name in the chosen language
+function cityName(company) {
+  return getLanguage() === 'ru' && company.city_ru ? company.city_ru : company.city;
 }
 
 // Whole days until the round closes (0 on the last day, negative after it)
@@ -362,7 +397,7 @@ function createDeadline(company) {
 function createShareBar(company) {
   const bar = el('div', 'share-bar');
   bar.style.setProperty('--pct', `${progressOf(company)}%`);
-  if (company.status === 'funded') bar.classList.add('is-funded');
+  if (company.status === 'closed') bar.classList.add('is-closed');
   bar.setAttribute('role', 'img');
   bar.setAttribute('aria-label', `${progressOf(company)}% ${t('card.funded')}`);
   return bar;
@@ -372,11 +407,6 @@ function createStatus(status) {
   return el('span', `status status-${status}`, t(`status.${status}`));
 }
 
-function createMonogram(company) {
-  const mono = el('span', `monogram cover-${company.cover}`, company.name.charAt(0));
-  mono.setAttribute('aria-hidden', 'true');
-  return mono;
-}
 
 // One fact in the small table at the bottom of the card
 function createFact(label, value) {
@@ -385,35 +415,54 @@ function createFact(label, value) {
   return wrap;
 }
 
-// A horizontal bar chart made of HTML rows.
-// rows = [{ label, value, text }]; the longest bar fills the track.
-function renderBarChart(box, rows) {
-  const max = Math.max(...rows.map((row) => row.value), 1);
-  box.replaceChildren(...rows.map((row) => {
-    const line = el('div', 'bar-row');
-    const track = el('span', 'bar-track');
-    const fill = el('span', 'bar-fill');
-    track.append(fill);
-    line.append(el('span', '', row.label), track, el('strong', '', row.text));
-    // set the width a moment later so the bar grows (CSS transition)
-    requestAnimationFrame(() => { fill.style.width = `${(row.value / max) * 100}%`; });
-    return line;
-  }));
+
+// On phones a wide table becomes one card per row (CSS .table-stack).
+// Each cell gets its column name, shown before the value.
+function stackOnPhones(table) {
+  const names = [...table.querySelectorAll('thead th')].map((th) => th.textContent);
+  table.classList.add('table-stack');
+  table.querySelectorAll('tbody tr').forEach((row) => {
+    [...row.children].forEach((cell, i) => cell.setAttribute('data-label', names[i] || ''));
+  });
 }
 
-// One card. The heart button comes from sabina.js (createSaveButton).
+// A photo for the company. Every industry has two (images/photos/food-1.webp,
+// food-2.webp …); the company id picks one, so neighbouring cards differ.
+// size '-sm' is the 800px version for cards, '' the 1600px one for covers.
+function companyPhoto(company, size = '') {
+  const number = (company.id % 2) + 1;
+  return `images/photos/${company.industry}-${number}${size}.webp`;
+}
+
+function createCardPhoto(company) {
+  const figure = el('div', 'card-photo');
+  const img = document.createElement('img');
+  img.src = companyPhoto(company, '-sm');
+  img.alt = '';                 // decorative: the name and industry are written below
+  img.width = 800;
+  img.height = 533;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  const pill = el('span', 'photo-pill');
+  pill.append(createDeadline(company));
+  figure.append(img, pill);
+  return figure;
+}
+
+// One card: photo, then name, tagline, funding bar and numbers.
+// The ♡ button (createSaveButton, below) sits on the photo.
 function renderCompanyCard(company, onWatchChange) {
   const card = el('article', 'company-card');
 
-  // Top: monogram, name with link, industry and city
+  // Name with link, industry and city
   const top = el('div', 'card-top');
   const titleBox = document.createElement('div');
   const title = el('h2', 'card-title');
   const link = el('a', '', company.name);
   link.href = `company.html?id=${company.id}`;
   title.append(link);
-  titleBox.append(title, el('p', 'card-meta', `${t(`industry.${company.industry}`)} · ${company.city}`));
-  top.append(createMonogram(company), titleBox);
+  titleBox.append(title, el('p', 'card-meta', `${t(`industry.${company.industry}`)} · ${cityName(company)}`));
+  top.append(titleBox);
 
   // Money raised and progress
   const money = el('div', 'card-money');
@@ -424,46 +473,73 @@ function renderCompanyCard(company, onWatchChange) {
   const facts = el('dl', 'card-facts');
   facts.append(
     createFact(t('card.valuation'), moneyShort(company.valuation)),
-    createFact(t('card.equity'), percent(equityOffered(company))),
+    createFact(t('card.equity'), percent(equityOffered(company), 2)),
     createFact(t('card.min'), moneyShort(company.min_investment)),
   );
 
-  // Bottom line: days left (or status) and number of investors
+  // Bottom line: number of investors (days left are on the photo)
   const foot = el('div', 'card-foot');
-  foot.append(createDeadline(company), el('span', '', t('card.investors').replace('{n}', company.investors)));
+  foot.append(el('span', '', t('card.investors').replace('{n}', company.investor_count)));
 
-  card.append(
-    top,
-    createSaveButton(company, onWatchChange),
-    el('p', 'card-tagline', company.tagline),
-    createShareBar(company),
-    money,
-    facts,
-    foot,
-  );
+  const body = el('div', 'card-body');
+  body.append(top, el('p', 'card-tagline', company.tagline), createShareBar(company), money, facts, foot);
+  card.append(createCardPhoto(company), createSaveButton(company, onWatchChange), body);
   return card;
 }
 
-// Bonus · Loads every listed company from the server with fetch.
-// If the server cannot be reached, uses the demo list from
-// data/companies.js instead. Returns { companies, offline }.
-async function loadCompanies() {
-  try {
-    const data = await api('/api/companies');
-    return { companies: data.companies, offline: false };
-  } catch {
-    return { companies: SAMPLE_COMPANIES, offline: true };
-  }
+// Loads companies from the server. The database does the filtering,
+// sorting and paging; params e.g. { status: 'raising', sort: 'progress_desc', limit: 3 }.
+// Returns { companies, total }.
+async function loadCompanies(params = {}) {
+  const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null));
+  return api(`/api/companies?${query}`);
+}
+
+// Lookup lists (industries, cities, …) from the database, loaded once per page
+let lookupsPromise = null;
+function loadLookups() {
+  if (!lookupsPromise) lookupsPromise = api('/api/lookups');
+  return lookupsPromise;
+}
+
+// Fills a <select> with the cities (keeps the current choice)
+async function fillCitySelect(select, placeholderKey = 'listing.choose') {
+  const { cities } = await loadLookups();
+  const current = select.value;
+  const placeholder = el('option', '', t(placeholderKey));
+  placeholder.value = '';
+  select.replaceChildren(placeholder, ...cities.map((city) => {
+    const option = el('option', '', getLanguage() === 'ru' ? city.name_ru : city.name_en);
+    option.value = city.id;
+    return option;
+  }));
+  select.value = current;
 }
 
 
 // =====================================================================
-// 5a. Marketplace — R3 (cards, search, filter, empty message) + Sort
+// 5. Pages
 // =====================================================================
 
+
+// =====================================================================
+// Marketplace page (R3 + Sort) — all companies with search, industry filter,
+// status filter and sorting.
+//
+// The database does the work: every change sends the filters to
+// GET /api/companies, which runs one query with WHERE, ORDER BY and
+// LIMIT/OFFSET on the company_cards view. "Show more" asks for the next
+// page (OFFSET grows by PAGE_SIZE).
+// =====================================================================
+
+const PAGE_SIZE = 24;
+
 function initMarketplace() {
-  let allCompanies = [];          // everything loaded from the server
   let activeIndustry = 'all';     // the industry chip that is pressed
+  let shown = [];                 // companies currently on the page
+  let total = 0;                  // how many match the filters in the database
+  let requestNo = 0;              // ignore answers to older requests
+  let searchTimer = null;
 
   const cardsBox = document.getElementById('cards');
   const searchInput = document.getElementById('search');
@@ -472,6 +548,7 @@ function initMarketplace() {
   const countText = document.getElementById('result-count');
   const noticeBox = document.getElementById('market-notice');
   const chipsBox = document.getElementById('industry-chips');
+  const moreButton = document.getElementById('load-more');
 
   // Industry filter buttons
   function renderChips() {
@@ -485,43 +562,23 @@ function initMarketplace() {
     }
   }
 
-  // R3: which companies match the search and filters
-  function getVisibleCompanies() {
-    const query = searchInput.value.trim().toLowerCase();
-
-    const matching = allCompanies.filter((company) => {
-      const text = `${company.name} ${company.tagline} ${company.city} ${t(`industry.${company.industry}`)}`.toLowerCase();
-      const matchesSearch = query === '' || text.includes(query);
-      const matchesIndustry = activeIndustry === 'all' || company.industry === activeIndustry;
-      const matchesStatus = statusSelect.value === 'all' || company.status === statusSelect.value;
-      return matchesSearch && matchesIndustry && matchesStatus;
-    });
-
-    return sortCompanies(matching, sortSelect.value);
-  }
-
-  // Sort: returns a sorted copy of the list
-  function sortCompanies(list, sortBy) {
-    const sorted = [...list];   // copy, so the original order is kept
-    const byNumber = (getValue, direction) => (a, b) => (getValue(a) - getValue(b)) * direction;
-
-    if (sortBy === 'raised_desc') sorted.sort(byNumber((c) => c.raised, -1));
-    if (sortBy === 'raised_asc') sorted.sort(byNumber((c) => c.raised, 1));
-    if (sortBy === 'valuation_asc') sorted.sort(byNumber((c) => c.valuation, 1));
-    if (sortBy === 'valuation_desc') sorted.sort(byNumber((c) => c.valuation, -1));
-    if (sortBy === 'progress_desc') sorted.sort(byNumber((c) => c.raised / c.funding_goal, -1));
-    if (sortBy === 'name_asc') sorted.sort((a, b) => a.name.localeCompare(b.name));
-    if (sortBy === 'name_desc') sorted.sort((a, b) => b.name.localeCompare(a.name));
-    if (sortBy === 'recommended') sorted.sort((a, b) => Number(b.featured) - Number(a.featured));
-    return sorted;
+  // The filters as query parameters for the server
+  function filters(offset) {
+    return {
+      q: searchInput.value.trim(),
+      industry: activeIndustry === 'all' ? '' : activeIndustry,
+      status: statusSelect.value === 'all' ? '' : statusSelect.value,
+      sort: sortSelect.value,
+      limit: PAGE_SIZE,
+      offset,
+    };
   }
 
   function renderCards() {
-    const companies = getVisibleCompanies();
     cardsBox.replaceChildren();
-    countText.textContent = t('market.count').replace('{n}', companies.length);
+    countText.textContent = t('market.count').replace('{n}', total.toLocaleString(locale()));
 
-    if (companies.length === 0) {
+    if (shown.length === 0) {
       const empty = el('div', 'empty');
       empty.append(el('p', '', t('market.empty')));
       const reset = el('button', 'btn btn-outline', t('market.reset'));
@@ -529,72 +586,86 @@ function initMarketplace() {
       reset.addEventListener('click', resetFilters);
       empty.append(reset);
       cardsBox.append(empty);
-      return;
+    } else {
+      cardsBox.append(...shown.map((company) => renderCompanyCard(company)));
     }
+    moreButton.classList.toggle('hidden', shown.length >= total);
+  }
 
-    for (const company of companies) {
-      cardsBox.append(renderCompanyCard(company));
+  // First page (after any filter change) or the next page ("Show more")
+  async function load(append = false) {
+    const myRequest = ++requestNo;
+    showNotice(noticeBox, '');
+    moreButton.disabled = true;
+    try {
+      const data = await loadCompanies(filters(append ? shown.length : 0));
+      if (myRequest !== requestNo) return;   // a newer request already started
+      shown = append ? [...shown, ...data.companies] : data.companies;
+      total = data.total;
+      renderCards();
+    } catch (err) {
+      cardsBox.replaceChildren();
+      showNotice(noticeBox, err.message || t('market.loadError'), 'error');
+    } finally {
+      moreButton.disabled = false;
     }
   }
 
   function resetFilters() {
     searchInput.value = '';
-    statusSelect.value = 'all';
+    statusSelect.value = 'raising';   // the page is about businesses raising money now
     sortSelect.value = 'recommended';
     activeIndustry = 'all';
     renderChips();
-    renderCards();
-  }
-
-  async function load() {
-    renderChips();
-    try {
-      const result = await loadCompanies();
-      allCompanies = result.companies;
-      if (result.offline) showNotice(noticeBox, t('market.offline'), '');
-      renderCards();
-    } catch {
-      cardsBox.replaceChildren();
-      showNotice(noticeBox, t('market.loadError'), 'error');
-    }
+    load();
   }
 
   chipsBox.addEventListener('click', (event) => {
     const chip = event.target.closest('.chip');
     if (!chip) return;
     activeIndustry = chip.dataset.industry;
-    chipsBox.querySelectorAll('.chip').forEach((c) => {
-      c.setAttribute('aria-pressed', String(c === chip));
-    });
-    renderCards();
+    chipsBox.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    load();
   });
-  searchInput.addEventListener('input', renderCards);
-  statusSelect.addEventListener('change', renderCards);
-  sortSelect.addEventListener('change', renderCards);
+  // Wait until typing pauses, so we do not query the database on every key
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => load(), 300);
+  });
+  statusSelect.addEventListener('change', () => load());
+  sortSelect.addEventListener('change', () => load());
+  moreButton.addEventListener('click', () => load(true));
   document.addEventListener('languagechange', () => {
     renderChips();
-    if (allCompanies.length > 0) renderCards();
+    if (shown.length > 0) renderCards();
   });
 
+  // The search on the home page sends ?q=…&industry=… here
+  searchInput.value = getParam('q') || '';
+  if (INDUSTRIES.includes(getParam('industry'))) activeIndustry = getParam('industry');
+
+  renderChips();
   load();
 }
 
 
 // =====================================================================
-// 5b. Company page — details, funding, watchlist button, calculator
+// Company page — one company: details, funding progress, calculator
 // =====================================================================
 
 function initCompanyPage() {
   let company = null;
+  let rounds = [];     // all public rounds of the company (funding history)
   const byId = (id) => document.getElementById(id);
 
-  // From the server, or from the demo list if the server is off
   async function loadCompany(id) {
     try {
-      return (await api(`/api/companies/${id}`)).company;
+      const data = await api(`/api/companies/${id}`);
+      rounds = data.rounds;
+      return data.company;
     } catch (err) {
       if (err.status === 404) return null;
-      return SAMPLE_COMPANIES.find((c) => c.id === Number(id)) || null;
+      throw err;
     }
   }
 
@@ -605,12 +676,10 @@ function initCompanyPage() {
   function fillPage() {
     document.title = `${company.name} — ORTAQ`;
 
-    const mono = byId('c-monogram');
-    mono.className = `monogram cover-${company.cover}`;
-    mono.textContent = company.name.charAt(0);
+    byId('c-cover').src = companyPhoto(company);
 
     byId('c-name').textContent = company.name;
-    byId('c-meta').textContent = `${t(`industry.${company.industry}`)} · ${company.city}`;
+    byId('c-meta').textContent = `${t(`industry.${company.industry}`)} · ${cityName(company)}`;
     byId('c-tagline').textContent = company.tagline;
     byId('c-description').textContent = company.description;
     byId('c-funds').textContent = company.use_of_funds;
@@ -621,7 +690,8 @@ function initCompanyPage() {
     byId('c-equity').textContent = percent(equityOffered(company));
     byId('c-min').textContent = moneyFull(company.min_investment);
     byId('c-stage').textContent = t(`stage.${company.stage}`);
-    byId('c-founded').textContent = company.founded || '—';
+    byId('c-founded').textContent = company.founded_year || '—';
+    byId('c-round').textContent = t('company.roundNumber').replace('{n}', company.round_number);
     byId('c-employees').textContent = company.employees || '—';
 
     byId('c-status').replaceChildren(createStatus(company.status));
@@ -631,7 +701,7 @@ function initCompanyPage() {
     byId('c-bar').replaceChildren(createShareBar(company));
     byId('c-progress').textContent = t('company.progress')
       .replace('{pct}', progressOf(company))
-      .replace('{n}', company.investors);
+      .replace('{n}', company.investor_count);
 
     const investBtn = byId('invest-btn');
     // Businesses cannot invest or save companies
@@ -643,11 +713,49 @@ function initCompanyPage() {
       investBtn.classList.add('hidden');
     }
     refreshWatchButton();
+    renderRounds();
+  }
+
+  // Funding history: every public round of this company
+  function renderRounds() {
+    const head = document.createElement('tr');
+    for (const [key, cls] of [['company.round', ''], ['company.stage', ''], ['company.goalLabel', 'num'], ['dash.raised', 'num'], ['market.status', ''], ['company.closes', '']]) {
+      const th = el('th', cls, t(key));
+      th.scope = 'col';
+      head.append(th);
+    }
+    const body = document.createElement('tbody');
+    for (const r of rounds) {
+      const row = document.createElement('tr');
+      const status = document.createElement('td');
+      status.append(createStatus(r.status));
+      row.append(
+        el('td', '', t('company.roundNumber').replace('{n}', r.round_number)),
+        el('td', '', t(`stage.${r.stage}`)),
+        el('td', 'num', moneyShort(r.funding_goal)),
+        el('td', 'num', `${moneyShort(r.raised)} · ${Math.round(r.progress_pct)}%`),
+        status,
+        el('td', '', formatDate(r.closes_at)),
+      );
+      body.append(row);
+    }
+    const thead = document.createElement('thead');
+    thead.append(head);
+    const table = document.createElement('table');
+    table.append(thead, body);
+    byId('c-rounds').replaceChildren(table);
   }
 
   async function load() {
     const id = getParam('id');
-    company = id ? await loadCompany(id) : null;
+    try {
+      company = id ? await loadCompany(id) : null;
+    } catch (error) {
+      // The server did not answer: say so instead of "Loading…" forever
+      byId('loading').classList.add('hidden');
+      showNotice(byId('page-notice'), error.message, 'error');
+      return;
+    }
     byId('loading').classList.add('hidden');
 
     if (!company) {
@@ -658,13 +766,24 @@ function initCompanyPage() {
     fillPage();
     byId('company').classList.remove('hidden');
 
-    byId('watch-btn').addEventListener('click', () => {
-      if (!canWatch()) return;   // guests are sent to log in (sabina.js)
-      toggleWatch(company.id);
-      refreshWatchButton();
+    byId('watch-btn').addEventListener('click', async () => {
+      if (!canWatch()) return;   // guests are sent to log in
+      try {
+        await toggleWatch(company.id);
+        refreshWatchButton();
+      } catch (error) {
+        showNotice(byId('page-notice'), error.message, 'error');
+      }
     });
+    document.addEventListener('watchlistchange', refreshWatchButton);
     showSimilar();
 
+    // A finished round takes no more money: no calculator, just what happened
+    if (company.status !== 'raising') {
+      const panel = byId('calc-amount').closest('.panel');
+      panel.replaceChildren(el('h3', '', t('calc.title')), el('p', 'muted', t('calc.ended').replace('{company}', company.name)));
+      return;
+    }
     const amountInput = byId('calc-amount');
     amountInput.value = company.min_investment;
     amountInput.min = company.min_investment;
@@ -676,15 +795,15 @@ function initCompanyPage() {
     }, company);
   }
 
-  // Three other companies: same industry first, then the closest to their goal
+  // Three other raising companies in the same industry, closest to their goal first
   async function showSimilar() {
-    const { companies } = await loadCompanies();
-    const others = companies
-      .filter((c) => c.id !== company.id && c.status === 'raising')
-      .sort((a, b) => Number(b.industry === company.industry) - Number(a.industry === company.industry) ||
-        progressOf(b) - progressOf(a))
-      .slice(0, 3);
-    byId('similar').replaceChildren(...others.map((c) => renderCompanyCard(c)));
+    try {
+      const { companies } = await loadCompanies({ industry: company.industry, status: 'raising', sort: 'progress_desc', limit: 4 });
+      const others = companies.filter((c) => c.id !== company.id).slice(0, 3);
+      byId('similar').replaceChildren(...others.map((c) => renderCompanyCard(c)));
+    } catch (error) {
+      showNotice(byId('similar'), error.message, 'error');
+    }
   }
 
   document.addEventListener('languagechange', () => {
@@ -699,8 +818,14 @@ function initCompanyPage() {
 
 
 // =====================================================================
-// 5c. Portfolio page — the investor's investments and certificates
+// Portfolio page — the investor's investments and certificates
 // =====================================================================
+
+// A paid investment in a round that ended without reaching its goal:
+// the escrow money went back to the investor and no shares were issued
+function isReturned(inv) {
+  return inv.status === 'paid' && inv.round_status === 'closed';
+}
 
 function initPortfolioPage() {
   let investments = null;
@@ -717,10 +842,14 @@ function initPortfolioPage() {
     companyCell.append(link);
 
     const statusCell = document.createElement('td');
-    statusCell.append(el('span', `status status-${inv.status === 'paid' ? 'raising' : 'under_review'}`, t(`investment.${inv.status}`)));
+    const status = isReturned(inv) ? 'returned' : inv.status;
+    const statusClass = { paid: 'raising', pending: 'under_review', failed: 'closed', returned: 'closed' }[status];
+    statusCell.append(el('span', `status status-${statusClass}`, t(`investment.${status}`)));
 
     const actionCell = document.createElement('td');
-    if (inv.status === 'paid') {
+    if (status === 'returned') {
+      actionCell.append(el('span', 'muted', t('portfolio.noShares')));
+    } else if (inv.status === 'paid') {
       const download = el('button', 'link-btn', t('portfolio.download'));
       download.type = 'button';
       download.addEventListener('click', () => {
@@ -728,10 +857,25 @@ function initPortfolioPage() {
           .catch((err) => showNotice(notice, err.message, 'error'));
       });
       actionCell.append(download);
-    } else {
+    } else if (inv.status === 'pending') {
       const pay = el('a', '', t('portfolio.completePayment'));
-      pay.href = `payment.html?ref=${encodeURIComponent(inv.payment_ref)}`;
+      pay.href = `payment.html?ref=${encodeURIComponent(inv.pending_reference)}`;
       actionCell.append(pay);
+    } else if (inv.round_status === 'raising') {
+      // The payment failed, but the round is still open: start a new attempt
+      const retry = el('button', 'link-btn', t('portfolio.tryAgain'));
+      retry.type = 'button';
+      retry.addEventListener('click', async () => {
+        try {
+          const data = await api(`/api/investments/${inv.id}/retry`, { method: 'POST', body: {} });
+          location.href = `payment.html?ref=${encodeURIComponent(data.reference)}`;
+        } catch (err) {
+          showNotice(notice, err.message, 'error');
+        }
+      });
+      actionCell.append(retry);
+    } else {
+      actionCell.append(el('span', 'muted', '—'));
     }
 
     // How to reach the company (its owner's phone and email)
@@ -740,12 +884,12 @@ function initPortfolioPage() {
 
     row.append(
       companyCell,
-      contactCell,
       el('td', 'num', moneyFull(inv.amount)),
       el('td', 'num', percent(inv.equity_pct, 4)),
       statusCell,
       el('td', '', formatDate(inv.paid_at || inv.created_at)),
       actionCell,
+      contactCell,
     );
     return row;
   }
@@ -763,7 +907,8 @@ function initPortfolioPage() {
       return;
     }
 
-    const paid = investments.filter((inv) => inv.status === 'paid');
+    // Money in a round that missed its goal went back to the investor: not counted
+    const paid = investments.filter((inv) => inv.status === 'paid' && !isReturned(inv));
     const total = paid.reduce((sum, inv) => sum + inv.amount, 0);
     const companies = new Set(paid.map((inv) => inv.company_id)).size;
 
@@ -776,8 +921,8 @@ function initPortfolioPage() {
 
     const headRow = document.createElement('tr');
     const columns = [
-      ['portfolio.colCompany', ''], ['portfolio.colContact', ''], ['portfolio.colAmount', 'num'], ['portfolio.colShare', 'num'],
-      ['portfolio.colStatus', ''], ['portfolio.colDate', ''], ['portfolio.colCertificate', ''],
+      ['portfolio.colCompany', ''], ['portfolio.colAmount', 'num'], ['portfolio.colShare', 'num'],
+      ['portfolio.colStatus', ''], ['portfolio.colDate', ''], ['portfolio.colCertificate', ''], ['portfolio.colContact', ''],
     ];
     for (const [key, cls] of columns) {
       const th = el('th', cls, t(key));
@@ -791,6 +936,7 @@ function initPortfolioPage() {
     investments.forEach((inv) => body.append(investmentRow(inv)));
     const table = document.createElement('table');
     table.append(head, body);
+    stackOnPhones(table);
 
     const wrap = el('div', 'table-wrap');
     wrap.append(table);
@@ -828,10 +974,15 @@ function initPortfolioPage() {
 
 
 // =====================================================================
-// 5d. Raise page — "Plan your round" calculator and funded companies
+// Raise page — "Plan your round" calculator and funded companies
 // =====================================================================
 
 function initRaisePage() {
+  // Bank loan or ORTAQ: on phones each row becomes a card with both answers labelled
+  const compare = document.querySelector('.compare');
+  stackOnPhones(compare);
+  document.addEventListener('languagechange', () => stackOnPhones(compare));
+
   const goalInput = document.getElementById('plan-goal');
   const valuationInput = document.getElementById('plan-valuation');
   const FEE = 0.05;   // 5% of the money raised, only if the round succeeds
@@ -853,9 +1004,13 @@ function initRaisePage() {
   }
 
   async function showFunded() {
-    const { companies } = await loadCompanies();
-    const funded = companies.filter((c) => c.status === 'funded').slice(0, 3);
-    document.getElementById('funded').replaceChildren(...funded.map((c) => renderCompanyCard(c)));
+    const box = document.getElementById('funded');
+    try {
+      const { companies: funded } = await loadCompanies({ status: 'funded', sort: 'raised_desc', limit: 3 });
+      box.replaceChildren(...funded.map((c) => renderCompanyCard(c)));
+    } catch (error) {
+      showNotice(box, error.message, 'error');
+    }
   }
 
   goalInput.addEventListener('input', updatePlan);
@@ -867,31 +1022,3 @@ function initRaisePage() {
   updatePlan();
   showFunded();
 }
-
-
-// =====================================================================
-// 6. Start — runs once the HTML and all scripts are loaded.
-// This listener is added first, so the header exists before the other
-// files' listeners (theme, burger, watchlist counter) run.
-// =====================================================================
-
-document.addEventListener('DOMContentLoaded', () => {
-  renderHeader();
-  renderFooter();
-  renderAccount();
-  applyRoleVisibility();
-  translatePage();
-
-  const page = currentPage();
-  if (page === 'marketplace.html') initMarketplace();
-  if (page === 'company.html') initCompanyPage();
-  if (page === 'portfolio.html') initPortfolioPage();
-  if (page === 'raise.html') initRaisePage();
-});
-
-// Menu and account buttons are drawn by JavaScript, so redraw them
-// when the language changes (the switch itself is in assem.js)
-document.addEventListener('languagechange', () => {
-  renderNav();
-  renderAccount();
-});
