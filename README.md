@@ -21,6 +21,8 @@ Team: **Anushervon Zoirov, Darkhan Narbayev, Sabina Asylbek, Asem Seydaly.** Eac
 
 Shared: `js/translations.js` (English and Russian text), `css/styles.css`, `css/admin.css`, the database files in `database/`.
 
+**About the commit history.** Almost every commit is under Anushervon Zoirov's name. That is because the team worked together on Anushervon's laptop, so every member's code was committed from there, under his git account. The table above, not the commit author, shows who wrote which part. Darkhan's own GitHub account (`Dimeisi`) appears too: he created the repository, added the logo and made the "v2" design update, and he merged the pull requests.
+
 ## 2. Fixes from the Midterm feedback
 
 | Feedback (what was wrong) | What we changed | File(s) |
@@ -162,7 +164,8 @@ images/                           favicon.svg and photos/ (two photos per indust
 server/                           app.js (starts everything), db.js, routes/, lib/, middleware/, certificate/
 database/                         schema.sql, seed.sql, queries/admin_queries.sql, generator/
 docs/                             presentation.pdf (pitch slides) and its source presentation.html,
-                                  database-design.md, er-diagram.svg
+                                  database-design.md, er-diagram.svg,
+                                  guides/ (how the project works, and one guide per member)
 render.yaml                       settings for the optional online copy on Render
 ```
 

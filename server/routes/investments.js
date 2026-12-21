@@ -8,7 +8,7 @@
 //   GET  /api/investments                   the investor's portfolio
 //   GET  /api/investments/:id/certificate   the PDF certificate
 //
-// Most rules are enforced by the database itself (04_triggers.sql):
+// Most rules are enforced by the database itself (triggers in database/schema.sql):
 // the round must be raising, the amount must fit, the round cannot be
 // overfunded, and the certificate is issued automatically.
 // =====================================================================
