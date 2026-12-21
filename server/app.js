@@ -20,6 +20,8 @@ const cors = require('cors');
 const { friendlyDbError } = require('./lib/db-errors');
 
 const app = express();
+const { forgetAll } = require('./lib/cache');
+const { listCompanies, loadStats } = require('./routes/companies');
 const PORT = process.env.PORT || 3000;
 const SITE = path.join(__dirname, '..');   // the project folder
 
@@ -42,6 +44,14 @@ app.use((req, res, next) => {
 // API
 // ---------------------------------------------------------------------
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+// The server remembers slow answers (lib/cache.js). Any request that may
+// change data (POST, PUT, DELETE) makes it forget them once it has finished,
+// so the next visitor sees the change, and the common lists are prepared again.
+app.use('/api', (req, res, next) => {
+  if (req.method !== 'GET') res.on('finish', () => { forgetAll(); prepareCommonAnswers(); });
+  next();
+});
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/lookups', require('./routes/lookups'));
 app.use('/api/watchlist', require('./routes/watchlist'));
@@ -80,4 +90,19 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on the server. Please try again.' });
 });
 
-app.listen(PORT, () => console.log(`ORTAQ running at http://localhost:${PORT}`));
+// The answers almost every visitor needs first (home page and the marketplace
+// as it opens) are calculated before anyone asks, and again every few minutes,
+// so those pages never wait for the database.
+function prepareCommonAnswers() {
+  Promise.all([
+    loadStats(true),
+    listCompanies({ status: 'raising', sort: 'progress_desc', limit: 3 }, true),   // home page: "Raising now"
+    listCompanies({ status: 'raising', sort: 'recommended', limit: 24 }, true),    // marketplace, first page
+  ]).catch((err) => console.error('Could not prepare the common answers:', err.message));
+}
+
+app.listen(PORT, () => {
+  console.log(`ORTAQ running at http://localhost:${PORT}`);
+  prepareCommonAnswers();
+  setInterval(prepareCommonAnswers, 4 * 60 * 1000);   // before the saved answers expire (5 min)
+});

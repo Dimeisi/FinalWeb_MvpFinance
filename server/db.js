@@ -5,6 +5,7 @@
 //                        (tables, indexes, views, triggers), then
 //                        database/seed.sql (lookups + sample data).
 //                        WARNING: deletes existing data.
+//   npm run db:analyze → only updates PostgreSQL's statistics (data stays).
 //   app.js             → only uses the shared connection pool.
 //
 // DATABASE_URL (in server/.env) looks like:
@@ -62,6 +63,9 @@ async function setup() {
       console.log(`${((Date.now() - t0) / 1000).toFixed(1)}s`);
     }
     await client.query('COMMIT');
+    // Let PostgreSQL count what is in the new tables, so it plans fast queries
+    // (without this, a freshly loaded hosted database can be very slow at first)
+    await client.query('ANALYZE');
 
     const { rows } = await client.query(`
       SELECT (SELECT COUNT(*) FROM users)          AS users,
@@ -82,8 +86,17 @@ async function setup() {
 
 // "npm run db:setup" runs this file directly → build the database.
 // app.js only require()s it → just share the pool, do not reset anything.
+// "npm run db:analyze" only refreshes PostgreSQL's statistics (keeps all data).
+async function analyzeOnly() {
+  const t0 = Date.now();
+  await pool.query('ANALYZE');
+  console.log(`Statistics updated in ${((Date.now() - t0) / 1000).toFixed(1)}s. No data was changed.`);
+  await pool.end();
+}
+
 if (require.main === module) {
-  setup().catch((err) => {
+  const task = process.argv.includes('--analyze') ? analyzeOnly : setup;
+  task().catch((err) => {
     console.error('\nSetup failed:', err.message);
     if (err.where) console.error(err.where);
     process.exit(1);

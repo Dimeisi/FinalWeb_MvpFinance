@@ -68,6 +68,32 @@ class ApiError extends Error {
   }
 }
 
+// The free online server sleeps when nobody visits and needs up to a minute
+// to wake up. If any answer takes longer than 5 seconds, a small note at the
+// bottom of the screen says so, so the page does not look broken.
+let requestsWaiting = 0;
+let slowTimer = null;
+
+function startWaiting() {
+  requestsWaiting += 1;
+  if (requestsWaiting === 1) {
+    slowTimer = setTimeout(() => {
+      const note = el('p', 'slow-note', t('common.slow'));
+      note.id = 'slow-note';
+      note.setAttribute('role', 'status');
+      document.body.append(note);
+    }, 5000);
+  }
+}
+
+function stopWaiting() {
+  requestsWaiting -= 1;
+  if (requestsWaiting === 0) {
+    clearTimeout(slowTimer);
+    document.getElementById('slow-note')?.remove();
+  }
+}
+
 // Send a request to the server and return the JSON answer.
 // Example: const data = await api('/api/companies');
 async function api(path, options = {}) {
@@ -76,6 +102,7 @@ async function api(path, options = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let response;
+  startWaiting();
   try {
     response = await fetch(API_BASE + path, {
       method: options.method || 'GET',
@@ -85,6 +112,8 @@ async function api(path, options = {}) {
   } catch {
     // fetch only throws when the server cannot be reached at all
     throw new ApiError(t('error.network'), 0);
+  } finally {
+    stopWaiting();
   }
 
   const data = await response.json().catch(() => ({}));
