@@ -1,8 +1,8 @@
 // =====================================================================
 // app.js — the ORTAQ server (Node.js + Express + PostgreSQL)
-// It serves the API under /api and the website from the web/ folder,
-// so everything runs at http://localhost:3000 (website files are in the
-// project's main folder, next to server/ and database/)
+// It serves the API under /api and the website pages from the project's
+// main folder (next to server/ and database/), so everything runs at
+// http://localhost:3000
 //
 // Routes live in routes/, one file per area:
 //   auth.js         register, log in, profile
