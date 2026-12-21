@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Companies — ORTAQ Admin</title>
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="../js/theme-boot.js"></script>
+  <script src="../js/translations.js" defer></script>
+  <script src="../js/anushervon.js" defer></script>
+  <script src="../js/darkhan.js" defer></script>
+  <script src="../js/sabina.js" defer></script>
+  <script src="../js/admin/admin.js" defer></script>
+  <script src="../js/admin/companies.js" defer></script>
+</head>
+<body class="admin" data-page="companies">
+  <main id="admin-main">
+      <header class="admin-head">
+        <div><h1>Companies</h1><p>Add a company, or delete one that nobody has invested in yet.</p></div>
+        <div class="admin-tools">
+          <input type="search" id="search" placeholder="Search by name" aria-label="Search by name">
+          <select id="industry" aria-label="Industry"><option value="">All industries</option></select>
+        </div>
+      </header>
+      <section class="card admin-add" aria-labelledby="add-title">
+        <h2 id="add-title">Add a company</h2>
+        <p class="card-sub">The company appears on the marketplace at once, with its first round open. A business account is created for the founder.</p>
+        <div id="add-notice"></div>
+        <form id="add-form" novalidate>
+          <h3>Founder</h3>
+          <div class="form-row">
+            <div class="field">
+              <label for="founder-first-name">First name</label>
+              <input id="founder-first-name" name="founder_first_name" type="text" required>
+              <p class="field-error" id="founder-first-name-error"></p>
+            </div>
+            <div class="field">
+              <label for="founder-last-name">Last name</label>
+              <input id="founder-last-name" name="founder_last_name" type="text" required>
+              <p class="field-error" id="founder-last-name-error"></p>
+            </div>
+          </div>
+          <div class="form-row form-row-3">
+            <div class="field">
+              <label for="founder-email">Email</label>
+              <input id="founder-email" name="founder_email" type="email" required>
+              <p class="field-error" id="founder-email-error"></p>
+            </div>
+            <div class="field">
+              <label for="founder-phone">Phone</label>
+              <input id="founder-phone" name="founder_phone" type="tel" placeholder="+7 701 234 56 78" required>
+              <p class="field-error" id="founder-phone-error"></p>
+            </div>
+            <div class="field">
+              <label for="founder-birth-date">Date of birth</label>
+              <input id="founder-birth-date" name="founder_birth_date" type="date" required>
+              <p class="field-error" id="founder-birth-date-error"></p>
+            </div>
+          </div>
+
+          <h3>Company</h3>
+          <div class="form-row form-row-3">
+            <div class="field">
+              <label for="name">Company name</label>
+              <input id="name" name="name" type="text" required>
+              <p class="field-error" id="name-error"></p>
+            </div>
+            <div class="field">
+              <label for="add-industry">Industry</label>
+              <select id="add-industry" name="industry" required><option value="">Choose…</option></select>
+              <p class="field-error" id="add-industry-error"></p>
+            </div>
+            <div class="field">
+              <label for="city-id">City</label>
+              <select id="city-id" name="city_id" required><option value="">Choose…</option></select>
+              <p class="field-error" id="city-id-error"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tagline">One-line summary (10–80 characters)</label>
+            <input id="tagline" name="tagline" type="text" maxlength="80" required>
+            <p class="field-error" id="tagline-error"></p>
+          </div>
+          <div class="field">
+            <label for="description">What the business does (at least 50 characters)</label>
+            <textarea id="description" name="description" rows="3" required></textarea>
+            <p class="field-error" id="description-error"></p>
+          </div>
+
+          <h3>First funding round</h3>
+          <div class="form-row form-row-3">
+            <div class="field">
+              <label for="stage">Stage</label>
+              <select id="stage" name="stage" required>
+                <option value="">Choose…</option>
+                <option value="early">Early</option>
+                <option value="growth">Growth</option>
+                <option value="expansion">Expansion</option>
+              </select>
+              <p class="field-error" id="stage-error"></p>
+            </div>
+            <div class="field">
+              <label for="funding-goal">Goal, ₸</label>
+              <input id="funding-goal" name="funding_goal" type="number" inputmode="numeric" min="1000000" placeholder="5000000" required>
+              <p class="field-error" id="funding-goal-error"></p>
+            </div>
+            <div class="field">
+              <label for="valuation">Valuation, ₸</label>
+              <input id="valuation" name="valuation" type="number" inputmode="numeric" placeholder="50000000" required>
+              <p class="field-error" id="valuation-error"></p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="min-investment">Minimum investment, ₸</label>
+              <input id="min-investment" name="min_investment" type="number" inputmode="numeric" min="1000" placeholder="25000" required>
+              <p class="field-error" id="min-investment-error"></p>
+            </div>
+            <div class="field">
+              <label for="duration-days">Round length</label>
+              <select id="duration-days" name="duration_days">
+                <option value="30">30 days</option>
+                <option value="45">45 days</option>
+                <option value="60" selected>60 days</option>
+                <option value="90">90 days</option>
+              </select>
+              <p class="field-error" id="duration-days-error"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="use-of-funds">What the money is for (at least 20 characters)</label>
+            <input id="use-of-funds" name="use_of_funds" type="text" required>
+            <p class="field-error" id="use-of-funds-error"></p>
+          </div>
+          <button class="btn btn-primary" type="submit" id="add-btn">Add company</button>
+        </form>
+      </section>
+
+      <h2 class="admin-section-title">All companies</h2>
+      <div id="list-notice"></div>
+      <div id="companies-table"><p class="loading">Loading…</p></div>
+      <div id="companies-pager"></div>
+  </main>
+</body>
+</html>
