@@ -17,3 +17,10 @@ npm-debug.log*
 
 # Course material (kept locally, not published)
 *.pdf
+# …except the pitch slides, which the final requires on GitHub
+!docs/presentation.pdf
+
+# Kept on this computer only: the team's private preparation notes
+ORTAQ-team-notes/
+# Claude's design-review skill (third-party tool, not our code)
+.claude/

@@ -1,12 +1,11 @@
 // =====================================================================
-// companies.js — the 12 demo companies (fictional).
-// 1) The browser uses this list when the server is not running, so the
-//    marketplace still shows businesses (works even when the HTML file is
-//    opened by double-click, where fetch() of a local file is blocked).
-// 2) The server copies this list into PostgreSQL in `npm run db:setup`.
+// featured-companies.js — 12 hand-written companies with full texts.
+// generate.js builds their rounds from these numbers (goal, valuation,
+// amount raised, investor count), so the demo always has well-described
+// companies alongside the 1,000+ generated ones.
 // =====================================================================
 
-const SAMPLE_COMPANIES = [
+const FEATURED_COMPANIES = [
   {
     "id": 1,
     "name": "Dastarkhan Kitchen",
@@ -274,4 +273,4 @@ const SAMPLE_COMPANIES = [
 ];
 
 // Lets Node.js (server/db.js) read the same list. Browsers skip this line.
-if (typeof module !== 'undefined') module.exports = SAMPLE_COMPANIES;
+module.exports = FEATURED_COMPANIES;

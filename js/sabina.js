@@ -2,26 +2,26 @@
 // sabina.js — owner: Sabina
 //
 // Graded features:
-//   R1         · Burger menu: on phones the ☰ button opens and closes
-//                the menu
-//   Favourites · Watchlist for logged-in investors: the ♡ button on each
-//                card saves the company in localStorage (one list per
-//                account); the header shows how many are saved;
-//                watchlist.html lists them. Guests are sent to log in.
+//   R1   · Burger menu: opens and closes on the phone; a link click or
+//          Escape closes it                                → every page
+//   E2   · Favourites (watchlist): the ♡ on every card saves a company,
+//          the header shows how many are saved             → every page,
+//          watchlist.html. Saved in the database (watchlist table).
 //
-// Also: the "Where the money goes" chart on the home page.
-// The header itself (with the buttons) is built in anushervon.js.
+// Also: the horizontal bar chart (home page, dashboard, portfolio).
 // =====================================================================
 
-const WATCH_KEY = 'ortaq-watchlist';   // + the user's id, e.g. "ortaq-watchlist-7"
 
+// =====================================================================
+// 1. R1 · Burger menu
+// =====================================================================
 // Icons for the burger button (the ICONS object is created in anushervon.js)
 ICONS.menu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 ICONS.close = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
 
 // ---------------------------------------------------------------------
-// R1 · Burger menu
+// Burger menu
 // Clicking the button toggles the class "open" on the menu.
 // Clicking a link inside the open menu, or pressing Escape, closes it.
 // ---------------------------------------------------------------------
@@ -36,7 +36,10 @@ function setupBurger() {
   }
 
   burger.addEventListener('click', () => {
-    setMenu(!menu.classList.contains('open'));
+    const open = !menu.classList.contains('open');
+    setMenu(open);
+    // The menu comes before the button in the page, so move focus into it
+    if (open) menu.querySelector('a')?.focus();
   });
 
   menu.addEventListener('click', (event) => {
@@ -44,13 +47,19 @@ function setupBurger() {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setMenu(false);
+    if (event.key === 'Escape' && menu.classList.contains('open')) {
+      setMenu(false);
+      burger.focus();
+    }
   });
 }
 
 
+// =====================================================================
+// 2. E2 · Favourites (watchlist)
+// =====================================================================
 // ---------------------------------------------------------------------
-// Favourites · who may save
+// Watchlist · who may save
 // Only investors have a watchlist. A guest who clicks ♡ goes to the
 // login page and comes back here afterwards. Returns true if allowed.
 // ---------------------------------------------------------------------
@@ -63,46 +72,55 @@ function canWatch() {
 }
 
 // ---------------------------------------------------------------------
-// Favourites · storage
-// Each investor has their own list: an array of company ids, saved as
-// text in localStorage under "ortaq-watchlist-<user id>", e.g. "[3,8]".
+// Watchlist · storage
+// Saved companies live in the database (watchlist table). The ids are
+// loaded once when the page opens and kept in a Set for quick checks.
 // ---------------------------------------------------------------------
-function watchKey() {
-  const user = getUser();
-  return user ? `${WATCH_KEY}-${user.id}` : null;
-}
+let watchedIds = new Set();
 
-function getWatchlist() {
-  const key = watchKey();
-  const saved = key ? localStorage.getItem(key) : null;
-  return saved ? JSON.parse(saved) : [];
+async function loadWatchlist() {
+  if (getRole() !== 'investor') return;
+  try {
+    watchedIds = new Set((await api('/api/watchlist')).ids);
+  } catch {
+    watchedIds = new Set();
+  }
+  updateWatchCount();
+  document.dispatchEvent(new Event('watchlistchange'));
 }
 
 function isWatched(id) {
-  return getWatchlist().includes(id);
+  return watchedIds.has(id);
 }
 
 // Adds the company if it is not saved yet, removes it if it is. Returns the new state.
-function toggleWatch(id) {
-  let list = getWatchlist();
-  const watched = list.includes(id);
-  list = watched ? list.filter((savedId) => savedId !== id) : [...list, id];
-  localStorage.setItem(watchKey(), JSON.stringify(list));
+async function toggleWatch(id) {
+  const watched = isWatched(id);
+  await api(`/api/watchlist/${id}`, { method: watched ? 'DELETE' : 'PUT' });
+  if (watched) watchedIds.delete(id); else watchedIds.add(id);
   updateWatchCount();
   return !watched;
+}
+
+// A short message at the bottom of the screen when saving fails
+// (the card itself has no room for it). It disappears after 4 seconds.
+function showWatchError(message) {
+  const toast = el('div', 'notice notice-error toast', message);
+  toast.setAttribute('role', 'alert');
+  document.body.append(toast);
+  setTimeout(() => toast.remove(), 4000);
 }
 
 // The small number on the ♡ icon in the header
 function updateWatchCount() {
   const badge = document.getElementById('watch-count');
-  const count = getWatchlist().length;
-  badge.textContent = count;
-  badge.classList.toggle('hidden', count === 0);
+  badge.textContent = watchedIds.size;
+  badge.classList.toggle('hidden', watchedIds.size === 0);
 }
 
 
 // ---------------------------------------------------------------------
-// Favourites · the ♡ button on every company card
+// Watchlist · the ♡ button on every company card
 // onChange is called after a click (the watchlist page uses it to
 // remove the card from the list).
 // ---------------------------------------------------------------------
@@ -118,27 +136,37 @@ function createSaveButton(company, onChange) {
     button.setAttribute('aria-label', `${t(saved ? 'card.unsave' : 'card.save')}: ${company.name}`);
   }
 
-  button.addEventListener('click', () => {
+  button.addEventListener('click', async () => {
     if (!canWatch()) return;
-    toggleWatch(company.id);
-    refresh();
-    if (onChange) onChange();
+    button.disabled = true;
+    try {
+      await toggleWatch(company.id);
+      refresh();
+      if (onChange) onChange();
+    } catch (error) {
+      showWatchError(error.message);   // e.g. the server stopped
+    } finally {
+      button.disabled = false;
+    }
   });
+  document.addEventListener('watchlistchange', refresh);
   refresh();
   return button;
 }
 
 
-// ---------------------------------------------------------------------
-// Favourites · watchlist.html shows the saved companies
-// ---------------------------------------------------------------------
+// =====================================================================
+// Watchlist page — the investor's saved companies
+// =====================================================================
+
+// The saved companies come from GET /api/watchlist (the watchlist table
+// joined to the company_cards view).
 function initWatchlistPage() {
   let allCompanies = [];
   const cardsBox = document.getElementById('cards');
 
   function renderWatchlist() {
-    const saved = getWatchlist();
-    const companies = allCompanies.filter((company) => saved.includes(company.id));
+    const companies = allCompanies.filter((company) => isWatched(company.id));
     cardsBox.replaceChildren();
 
     if (companies.length === 0) {
@@ -157,8 +185,12 @@ function initWatchlistPage() {
 
   async function load() {
     if (!requireUser('investor')) return;   // the watchlist needs an investor account
-    allCompanies = (await loadCompanies()).companies;
-    renderWatchlist();
+    try {
+      allCompanies = (await api('/api/watchlist')).companies;
+      renderWatchlist();
+    } catch (error) {
+      showNotice(cardsBox, error.message, 'error');
+    }
   }
 
   document.addEventListener('languagechange', () => {
@@ -169,42 +201,21 @@ function initWatchlistPage() {
 }
 
 
-// ---------------------------------------------------------------------
-// Home page chart: money raised in each industry, biggest first.
-// renderBarChart (anushervon.js) draws the bars.
-// ---------------------------------------------------------------------
-function initIndustryChart() {
-  let companies = [];
-
-  function drawChart() {
-    const totals = {};
-    companies.forEach((c) => { totals[c.industry] = (totals[c.industry] || 0) + c.raised; });
-    const rows = Object.entries(totals)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
-      .map(([industry, raised]) => ({ label: t(`industry.${industry}`), value: raised, text: moneyShort(raised) }));
-    renderBarChart(document.getElementById('industry-chart'), rows);
-  }
-
-  async function load() {
-    companies = (await loadCompanies()).companies;
-    drawChart();
-  }
-
-  document.addEventListener('languagechange', () => {
-    if (companies.length > 0) drawChart();
-  });
-
-  load();
+// =====================================================================
+// 3. Bar chart
+// =====================================================================
+// A horizontal bar chart made of HTML rows.
+// rows = [{ label, value, text }]; the longest bar fills the track.
+function renderBarChart(box, rows) {
+  const max = Math.max(...rows.map((row) => row.value), 1);
+  box.replaceChildren(...rows.map((row) => {
+    const line = el('div', 'bar-row');
+    const track = el('span', 'bar-track');
+    const fill = el('span', 'bar-fill');
+    track.append(fill);
+    line.append(el('span', '', row.label), track, el('strong', '', row.text));
+    // set the width a moment later so the bar grows (CSS transition)
+    requestAnimationFrame(() => { fill.style.width = `${(row.value / max) * 100}%`; });
+    return line;
+  }));
 }
-
-
-// ---------------------------------------------------------------------
-// Start
-// ---------------------------------------------------------------------
-document.addEventListener('DOMContentLoaded', () => {
-  setupBurger();
-  updateWatchCount();
-  if (currentPage() === 'watchlist.html') initWatchlistPage();
-  if (currentPage() === 'index.html') initIndustryChart();
-});

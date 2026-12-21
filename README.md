@@ -1,170 +1,167 @@
-# FinalWeb_MvpFinance
-Fintech platform connecting Kazakhstan's SMEs with private investors through equity financing, ownership management, and employee equity solutions.
+# ORTAQ — equity marketplace for Kazakhstan's small businesses
 
-# SME Equity Market Kazakhstan
+**ORTAQ** (Kazakh *ортақ*, "shared") is a website where Kazakhstan's small businesses raise money by selling a small share of the company, and ordinary people buy that share online from ₸25,000. A visitor browses the marketplace, opens a company, uses the equity calculator, signs up as an investor or a business, invests, pays with a demo bank and downloads an ownership certificate (PDF). Businesses apply for a funding round and follow it on their dashboard. Admins add and remove companies, review rounds and see every registration. Everything is stored in a PostgreSQL database and served by a Node.js + Express server. It is a university project for *Fundamentals of Web Technologies (CSS 2001)*: all companies and people are fictional, payments are simulated, and certificates are not legal documents.
 
-**Building a new equity investment ecosystem for Small and Medium Enterprises (SMEs) in Kazakhstan.**
+**Stack:** HTML, CSS and vanilla JavaScript (no frameworks or libraries) · Node.js 22 + Express 5 · PostgreSQL 18 · English and Russian.
 
-> **ORTAQ** (Kazakh *ортақ*: "shared, common") is the working name of the platform.
-
-## Project Documents
-
-- [Product Specification](docs/SPEC.md): brand (name **ORTAQ**, colours), pages for the investor and business sides, payment and certificate flow, database, API, and the graded JavaScript features.
-
-**Stack:** HTML, CSS and vanilla JavaScript in the browser; Node.js + Express + PostgreSQL on the server.
-
-## Midterm 2 features
-
-Each member owns two features (one required, one extra). Each member's JavaScript is in **one file named after them**; every page loads all of them.
-
-| Member | Feature 1 (required) | Feature 2 (extra) | Page | File |
-|---|---|---|---|---|
-| Anushervon | R3 · Company cards from data (fetch + async/await), search, industry filter, "nothing found" message | Sort (raised, valuation, name, progress — both directions) | `marketplace.html` | `js/anushervon.js` |
-| Darkhan | R4 · Registration form: no reload, message next to each wrong field, success message, form cleared; topic check: age 18+ | Calculator · live equity share with the `input` event | `register.html`; calculator on `company.html`, `invest.html` | `js/darkhan.js` |
-| Sabina | R1 · Burger menu (opens/closes on the phone, a link click closes it) | Favourites · watchlist with a header counter, saved in localStorage | every page; `watchlist.html` | `js/sabina.js` |
-| Assem | R2 · Dark / light theme on `<body>`, saved in localStorage | Tabs (company page) and accordion (FAQ) | every page; `company.html`, `index.html`, `raise.html` | `js/assem.js` |
-| Bonus | Data loaded with `fetch` + async/await, "Loading…" and error message | | `marketplace.html` | `js/anushervon.js` |
-
-Also in the files (not graded): Anushervon — server calls, header with role-based menu, cards, company page, portfolio, raise-page planner; Darkhan — login, sign-up steps, new listing, dashboard, invest, payment, profile; Sabina — home page industry chart; Assem — scroll animations, EN/RU switch, home page.
-
-Shared: `js/translations.js` (English/Russian text), `data/companies.js` (12 demo companies), `css/styles.css`.
-
-## Run it on your computer
-
-You need Node.js 22+ and PostgreSQL.
-
-1. **Create the database** (once), in pgAdmin (right-click *Databases → Create → Database…*, name `ules`) or in Terminal:
-   ```bash
-   /Library/PostgreSQL/18/bin/createdb -U postgres -h localhost ules
-   ```
-2. **Create `server/.env`** (once): copy `server/.env.example` to `server/.env`, replace `YOUR_PASSWORD` with your PostgreSQL password and `JWT_SECRET` with any long random text. `.env` is ignored by git, so the password never reaches GitHub.
-3. **Install, fill the database, start:**
-   ```bash
-   cd server
-   npm install
-   npm run db:setup     # tables + 12 demo companies (deletes old data!)
-   npm start
-   ```
-4. Open **http://localhost:3000**. Demo accounts (password `demo12345`): `investor@ortaq.demo`, `business@ortaq.demo` (owns Bilim Lab).
-
-Opening an HTML file by double-click also works for browsing: the marketplace then shows the demo companies from `data/companies.js`. Logging in and investing need the server.
-
-## Put it online
-
-**Server + database (Render, free).** Sign in at [render.com](https://render.com) with GitHub → **New → Blueprint** → this repository, branch `main`. Render reads `render.yaml` and creates `ortaq-api` and `ortaq-db`. Fill the database once from your computer: copy **ortaq-db → Connect → External Database URL**, then
-```bash
-cd server
-DATABASE_URL="paste-the-external-url-here" npm run db:setup
-```
-If the service address is not `https://ortaq-api-e7dy.onrender.com`, change `RENDER_URL` at the top of `js/anushervon.js`. The free server sleeps after ~15 minutes and needs 30–50 seconds to wake up, so open the site a minute before the defense. The free database expires after 30 days.
-
-**Website (GitHub Pages).** Repository admin only: **Settings → Pages → Deploy from a branch → `main` / root → Save**. The site appears at `https://dimeisi.github.io/FinalWeb_MvpFinance/`.
-
-## About the Project
-
-SME Equity Market Kazakhstan is a fintech platform concept designed to connect small and medium-sized businesses with private investors through equity-based financing.
-
-The platform aims to make investing in private businesses more accessible, transparent, and structured while providing companies with alternative ways to raise capital and manage ownership.
-
-Our vision is to develop a digital marketplace where businesses can attract investors, investors can discover private investment opportunities, and employees can participate in company growth through equity-based compensation.
-
-## Key Features
-
-### 1. SME Investment Marketplace
-- Business profiles and company listings.
-- Investment opportunities discovery.
-- Business financial information and performance metrics.
-- Funding goals and investment proposals.
-- Investor interest and communication.
-
-### 2. Equity & Ownership Management
-- Company ownership structure management.
-- Shareholder and ownership tracking.
-- Cap table management.
-- Equity allocation and dilution calculations.
-- Investment history and ownership records.
-
-### 3. Employee Equity & Stock Options
-- Employee equity programs.
-- Stock option management.
-- Vesting schedules and cliff periods.
-- Employee ownership tracking.
-- Equity-based incentive management.
-
-### 4. Investor Dashboard
-- Investor profiles.
-- Investment opportunity discovery.
-- Watchlists and saved companies.
-- Investment portfolio tracking.
-- Business performance overview.
-
-### 5. Business Dashboard
-- Company profile management.
-- Financial metrics and reporting.
-- Investment readiness tools.
-- Funding progress tracking.
-- Investor inquiries management.
-
-### 6. Business Verification & Transparency
-- Company information verification.
-- Business documentation management.
-- Financial data transparency.
-- Investment risk disclosures.
-- Due diligence support.
-
-## User Roles
-
-The platform is designed for three main user groups:
-
-| User | Main Purpose |
-|---|---|
-| Business Owners | Raise capital and manage company ownership |
-| Investors | Discover and evaluate private businesses |
-| Employees | Participate in company growth through equity programs |
-
-Platform administrators will also manage user access, company verification, and content moderation.
-
-## Business Model
-
-Potential revenue streams include:
-
-- SaaS subscriptions for businesses.
-- Premium equity management tools.
-- Business verification services.
-- Investment-related service fees, subject to applicable regulations.
-- Enterprise solutions and integrations.
-
-## Vision
-
-Our long-term vision is to build a digital infrastructure for private business ownership and investment in Kazakhstan.
-
-We aim to help SMEs access alternative capital, give private investors access to business growth opportunities, and introduce modern equity ownership practices into the local business ecosystem.
-
-## Development Roadmap
-
-- [ ] Market research and validation.
-- [ ] UI/UX design and prototyping.
-- [ ] MVP development.
-- [ ] Business registration and profiles.
-- [ ] Investor registration and dashboard.
-- [ ] Investment marketplace.
-- [ ] Cap table management.
-- [ ] Employee equity management.
-- [ ] Business verification system.
-- [ ] Legal and regulatory integration.
-- [ ] Pilot launch in Kazakhstan.
-
-## Project Status
-
-**Status:** Concept / MVP Development
-
-This project is currently under development. Features and functionality may change as the product evolves.
-
-## Disclaimer
-
-SME Equity Market Kazakhstan is currently a technology project concept. The platform does not currently offer regulated investment services or guarantee investment returns. Any future investment-related functionality will be developed subject to applicable laws and regulatory requirements in Kazakhstan.
+![ER diagram](docs/er-diagram.svg)
 
 ---
 
-**SME Equity Market Kazakhstan**  
-*Connecting Businesses, Investors, and Ownership.*
+## 1. Team and who did what
+
+Team: **Anushervon Zoirov, Darkhan Narbayev, Sabina Asylbek, Asem Seydaly.** Each member owns one JavaScript file named after them (two Midterm 2 features each), one part of the server and one page of the admin panel.
+
+| Member | Website (`js/…`) | Server (`server/…`) | Admin panel (`js/admin/…`) |
+|---|---|---|---|
+| **Anushervon Zoirov** | `anushervon.js`: **R3** company cards loaded from the server with search and filters, **Sort**; plus talking to the server (`api()`), header and footer, the company, portfolio and raise pages | `app.js`, `db.js`, `routes/companies.js`, `routes/admin.js` (add and delete a company) | `admin.js` (frame), overview, SQL insights, **companies** (add + delete) |
+| **Darkhan Narbayev** | `darkhan.js`: **R4** registration form (checked in the browser, then sent with `fetch`), **equity calculator**; plus log in, new listing, dashboard, invest, payment, profile | `routes/auth.js` (registration = the form that saves), `routes/investments.js`, `lib/validate.js` | **registrations** (visitor submissions) |
+| **Sabina Asylbek** | `sabina.js`: **R1** burger menu, **favourites** (watchlist with a counter in the header); plus the bar chart | `routes/watchlist.js` | live investments |
+| **Asem Seydaly** | `assem.js`: **R2** dark / light theme, **tabs** and **FAQ accordion**; plus scroll animations, EN / RU switch, home page, and the start of every page | `routes/lookups.js` | funding rounds (approve / reject) |
+
+Shared: `js/translations.js` (English and Russian text), `css/styles.css`, `css/admin.css`, the database files in `database/`.
+
+## 2. Fixes from the Midterm feedback
+
+| Feedback (what was wrong) | What we changed | File(s) |
+|---|---|---|
+| On a phone narrower than usual (about 320–360 px) the site became unreadable | The header did not fit: the menu button was pushed off the screen, so the phone zoomed the whole page out and the text became tiny. Below 400 px the header now uses a smaller logo, smaller buttons and less padding; below 340 px only the logo mark is shown. Every page was checked at 320, 360 and 375 px: no sideways scrolling. | `css/styles.css` (section 4), `js/anushervon.js` (`renderHeader`) |
+| The phone version should be better | Every button, chip, tab and tick box is now at least 40 px high, so it is easy to hit with a thumb. Company cards have a lower photo, so more of the list fits on a screen. Number tiles (portfolio, dashboard) sit two per row, Status and Sort sit side by side, bar charts put the name above the bar so long names are not cut, wide tables turn into one card per row, and the admin chart spaces its month labels so they never overlap. Checked on every page at 320, 360 and 375 px, in English and Russian, light and dark. | `css/styles.css` (section 18), `css/admin.css` (Phones), `js/admin/admin.js` (`columnChart`) |
+
+## 3. How to run it on a new computer
+
+You need **Node.js 22 or newer** and **PostgreSQL** (tested with 18).
+
+1. **Download the project** and open a terminal in its folder.
+2. **Create an empty database** called `ortaq` (once). In pgAdmin: right-click *Databases → Create → Database…*, name `ortaq`. Or in the terminal (on macOS with the PostgreSQL installer):
+   ```bash
+   /Library/PostgreSQL/18/bin/createdb -U postgres -h localhost ortaq
+   ```
+3. **Create the settings file** (once): copy `server/.env.example` to `server/.env`. In `server/.env` replace `YOUR_PASSWORD` with your PostgreSQL password and `JWT_SECRET` with any long random text. `.env` is in `.gitignore`, so the password never reaches GitHub.
+4. **Install, build the database, start:**
+   ```bash
+   cd server
+   npm install
+   npm run db:setup     # runs database/schema.sql, then database/seed.sql (~15 s, deletes old data!)
+   npm start
+   ```
+5. Open **http://localhost:3000**. The admin panel is at **http://localhost:3000/admin/** (it is not in the public menu).
+
+**Demo accounts** (every password is `demo12345`):
+
+| Role | Email |
+|---|---|
+| Admin | `anushervon@ortaq.kz`, `darkhan@ortaq.kz`, `sabina@ortaq.kz`, `assem@ortaq.kz` |
+| Investor | `investor@ortaq.demo` |
+| Business (owns Bilim Lab) | `business@ortaq.demo` |
+
+Data stays in the database, so it is still there after `npm start` is stopped and started again. Only `npm run db:setup` resets it.
+
+To rebuild `database/seed.sql` from the generator (the same result every time): `npm run db:generate` in `server/`.
+
+## 4. API
+
+Every route answers with JSON and a status code. Every `POST` checks the data again on the server and answers `400` with a message (`{ "error": "...", "fields": { ... } }`) when a field is missing or wrong. Server errors are written to the terminal with `console.error`; the visitor gets `500` with a short message.
+
+**The five routes from the assignment** (cards = companies, visitor submissions = registrations):
+
+| Method | Route | What it does | Answer |
+|---|---|---|---|
+| `GET` | `/api/companies` | all company cards (with `?q=` search, `industry`, `status`, `sort`, `limit`, `offset`) | `200` + `{ companies, total }` |
+| `POST` | `/api/admin/companies` | adds a company: the founder's account, the company and its first round (admin page) | `201` / `400` |
+| `DELETE` | `/api/admin/companies/:id` | deletes a company nobody has invested in (admin page) | `204` / `404` / `409` if it has investments |
+| `POST` | `/api/auth/register` | saves what a visitor sent with the registration form | `201` / `400` / `409` email or phone taken |
+| `GET` | `/api/admin/users` | returns the registrations, newest first (admin page) | `200` + `{ users, total }` |
+
+The admin routes need an admin login (`Authorization: Bearer <token>`); without it they answer `401`.
+
+**All other routes:**
+
+| Method | Route | What it does |
+|---|---|---|
+| `POST` | `/api/auth/login` | log in, returns a token |
+| `GET` / `PUT` | `/api/auth/me` | read / change your own details |
+| `PUT` | `/api/auth/password` | change your password |
+| `GET` | `/api/lookups` | industries, cities, stages, payment methods for forms |
+| `GET` | `/api/stats` | numbers for the home page |
+| `GET` | `/api/companies/:id` | one company with its rounds |
+| `POST` | `/api/companies` | a business creates its company and first round |
+| `PUT` | `/api/companies/mine` | a business edits its company |
+| `POST` | `/api/companies/mine/rounds` | a business starts its next round |
+| `GET` | `/api/dashboard` | the business dashboard |
+| `POST` | `/api/investments` | an investor chooses an amount |
+| `GET` | `/api/payments/:reference` | one payment (demo bank page) |
+| `POST` | `/api/payments/:reference/confirm` | pay or cancel |
+| `POST` | `/api/investments/:id/retry` | try a failed payment again |
+| `GET` | `/api/investments` | the investor's portfolio |
+| `GET` | `/api/investments/:id/certificate` | the PDF certificate |
+| `GET` / `PUT` / `DELETE` | `/api/watchlist`, `/api/watchlist/:companyId` | saved companies |
+| `GET` / `POST` | `/api/admin/overview`, `/rounds`, `/rounds/:id`, `/rounds/:id/approve`, `/rounds/:id/reject`, `/investments`, `/users/:id`, `/users/:id/active`, `/insights`, `/lookups` | the rest of the admin panel |
+
+Every query with outside data uses placeholders (`$1`, `$2`, …); visitor input is never glued into SQL text.
+
+## 5. The database
+
+`database/schema.sql` creates everything (tables, indexes, views, triggers); `database/seed.sql` fills it with the fixed lists and two years of realistic sample data (1,100 companies, 2,604 users, ~29,000 investments). The full explanation of every decision is in [docs/database-design.md](docs/database-design.md).
+
+### The two main tables
+
+**`companies`** — one row per company card on the marketplace
+
+| Field | Type | Rules |
+|---|---|---|
+| `id` | `SERIAL` | primary key |
+| `owner_id` | `INTEGER` | the founder's account; one company per owner; only a business account (foreign key to `users`) |
+| `name` | `TEXT` | not null, at least 2 characters |
+| `industry` | `TEXT` | not null, one of the `industries` table |
+| `city_id` | `INTEGER` | not null, one of the `cities` table |
+| `tagline` | `TEXT` | not null, 10–80 characters |
+| `description` | `TEXT` | not null, at least 50 characters |
+| `founded_year` | `SMALLINT` | 1990 or later, not in the future |
+| `employees` | `INTEGER` | 1 to 100,000 |
+| `featured` | `BOOLEAN` | shown first on the marketplace |
+| `created_at` | `TIMESTAMPTZ` | when it was added |
+
+The money terms (goal, valuation, minimum investment, dates, status) live in **`funding_rounds`**, because one company can raise several times.
+
+**`users`** — one row per registration (what visitors send with the form)
+
+| Field | Type | Rules |
+|---|---|---|
+| `id` | `SERIAL` | primary key |
+| `role` | `TEXT` | `investor`, `business` or `admin` (from the `roles` table) |
+| `first_name`, `last_name` | `TEXT` | not null, at least 2 characters |
+| `middle_name` | `TEXT` | optional |
+| `email` | `TEXT` | not null, unique, must look like an email |
+| `phone` | `TEXT` | not null, unique, `+77` and 9 digits |
+| `birth_date` | `DATE` | not null, 18 or older |
+| `city_id` | `INTEGER` | optional, from `cities` |
+| `referred_by` | `INTEGER` | who invited this user (another user) |
+| `password_hash` | `TEXT` | bcrypt hash, never the password itself |
+| `is_active` | `BOOLEAN` | admins can deactivate an account |
+| `created_at` | `TIMESTAMPTZ` | when they signed up |
+
+### All 16 tables
+
+- **Lists:** `roles`, `regions`, `cities`, `industries`, `company_stages`, `round_statuses`, `payment_statuses`, `payment_methods`
+- **People and companies:** `users`, `companies`, `funding_rounds`, `round_status_history`, `watchlist`
+- **Money:** `investments`, `payments`, `certificates`
+
+Plus 4 views that calculate every derived number (amount raised, investors, equity, the 5% fee) and 5 triggers that protect rules spanning several tables (no overfunding, mark a round funded, issue the certificate, keep the status history).
+
+## Project structure
+
+```
+index.html, marketplace.html, …   the 13 website pages
+admin/                            the 6 admin panel pages (not in the public menu)
+css/                              styles.css (site), admin.css (admin panel)
+js/                               translations.js (EN/RU), theme-boot.js, one file per member; js/admin/ for the admin panel
+images/                           favicon.svg and photos/ (two photos per industry, page photos; WebP)
+server/                           app.js (starts everything), db.js, routes/, lib/, middleware/, certificate/
+database/                         schema.sql, seed.sql, queries/admin_queries.sql, generator/
+docs/                             presentation.pdf (pitch slides) and its source presentation.html,
+                                  database-design.md, er-diagram.svg
+render.yaml                       settings for the optional online copy on Render
+```
+
+The site is designed for the defense on `localhost`. The online copy (optional) is the same code: GitHub Pages shows the pages and they call the server on Render (`RENDER_URL` in `js/anushervon.js`).
