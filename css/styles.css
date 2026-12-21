@@ -860,3 +860,20 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .bar-row .bar-track { grid-column: 1 / -1; grid-row: 2; height: 10px; }
 }
 
+/* ---------- 19. Waiting for the server ---------- */
+/* Grey card shapes in the card grid until the real cards arrive */
+.card-grid > .loading { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+.card-skeleton { display: grid; gap: 12px; padding-bottom: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.card-skeleton span { display: block; aspect-ratio: 3 / 2; background: var(--soft-2); }
+.card-skeleton i { display: block; height: 12px; margin: 0 20px; border-radius: 6px; background: var(--soft-2); }
+.card-skeleton i:nth-of-type(1) { width: 55%; height: 16px; margin-top: 6px; }
+.card-skeleton i:nth-of-type(3) { width: 70%; }
+.card-skeleton span, .card-skeleton i { animation: skeleton-pulse 1.4s ease-in-out infinite; }
+@keyframes skeleton-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .card-skeleton span, .card-skeleton i { animation: none; } }
+@media (max-width: 640px) { .card-skeleton span { aspect-ratio: 16 / 9; } .card-skeleton:nth-of-type(n+3) { display: none; } }
+
+/* "The server is waking up" — shown when any answer takes longer than 5 s */
+.slow-note { position: fixed; z-index: 50; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 0.92rem; box-shadow: var(--shadow); }
+@media (max-width: 640px) { .slow-note { border-radius: var(--radius); text-align: center; } }
+

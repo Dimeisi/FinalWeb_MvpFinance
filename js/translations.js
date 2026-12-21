@@ -224,6 +224,7 @@ const STRINGS = {
 
     // general
     'common.loading': 'Loading…',
+    'common.slow': 'Waking up the server… The first visit after a quiet while can take up to a minute.',
     'error.network': 'Can’t reach the ORTAQ server. Check your connection and try again.',
     'error.generic': 'Something went wrong. Please try again.',
     'auth.investorOnly': 'This page is for investor accounts. Log out and log in with an investor account to continue.',
@@ -725,6 +726,7 @@ const STRINGS = {
     'footer.note': 'Университетский проект по базам данных. Компании и люди вымышлены, реальные платежи не проводятся.',
 
     'common.loading': 'Загрузка…',
+    'common.slow': 'Сервер просыпается… Первое открытие после перерыва может занять до минуты.',
     'error.network': 'Нет связи с сервером ORTAQ. Проверьте подключение и попробуйте ещё раз.',
     'error.generic': 'Что-то пошло не так. Попробуйте ещё раз.',
     'auth.investorOnly': 'Эта страница для аккаунтов инвесторов. Выйдите и войдите как инвестор.',

@@ -59,6 +59,8 @@ Data stays in the database, so it is still there after `npm start` is stopped an
 
 To rebuild `database/seed.sql` from the generator (the same result every time): `npm run db:generate` in `server/`.
 
+**Speed.** The company list adds up ~29,000 investments, which takes seconds on a free hosted database. The server therefore remembers answers for 5 minutes (`server/lib/cache.js`), prepares the home page and marketplace lists when it starts, and forgets everything after any change (POST, PUT, DELETE), so new data still shows at once. On a hosted database, run `npm run db:analyze` once after loading data (it keeps the data, only updates PostgreSQL's statistics); `db:setup` does this by itself.
+
 ## 4. API
 
 Every route answers with JSON and a status code. Every `POST` checks the data again on the server and answers `400` with a message (`{ "error": "...", "fields": { ... } }`) when a field is missing or wrong. Server errors are written to the terminal with `console.error`; the visitor gets `500` with a short message.

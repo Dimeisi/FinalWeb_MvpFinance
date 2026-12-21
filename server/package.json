@@ -8,7 +8,8 @@
     "start": "node --env-file-if-exists=.env app.js",
     "dev": "node --watch --env-file-if-exists=.env app.js",
     "db:generate": "node ../database/generator/generate.js",
-    "db:setup": "node --env-file-if-exists=.env db.js"
+    "db:setup": "node --env-file-if-exists=.env db.js",
+    "db:analyze": "node --env-file-if-exists=.env db.js --analyze"
   },
   "engines": {
     "node": ">=22"

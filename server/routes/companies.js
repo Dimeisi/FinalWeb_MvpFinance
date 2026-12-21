@@ -14,6 +14,7 @@ const express = require('express');
 const pool = require('../db');
 const { businessOnly } = require('../middleware/auth');
 const { validateCompany, validateRound, hasErrors, toId } = require('../lib/validate');
+const { remember } = require('../lib/cache');
 
 const router = express.Router();
 
@@ -32,7 +33,8 @@ const SORTS = {
 const STATUSES = ['raising', 'funded', 'closed'];
 
 // GET /api/companies?q=&industry=&city_id=&status=&sort=&limit=&offset=
-router.get('/companies', async (req, res) => {
+// The work is in listCompanies(), so app.js can prepare the common lists early.
+function listCompanies(query, renew = false) {
   // Every value from the visitor goes into `params` and is used through a
   // placeholder ($1, $2, …), so it is never pasted into the SQL text (this
   // prevents SQL injection). Only fixed text we wrote ourselves is joined
@@ -40,56 +42,77 @@ router.get('/companies', async (req, res) => {
   const where = [];
   const params = [];
 
-  if (req.query.q) {
-    params.push(`%${req.query.q}%`);
+  if (query.q) {
+    params.push(`%${query.q}%`);
     const n = params.length;   // the same $n is used three times
     where.push(`(name ILIKE $${n} OR tagline ILIKE $${n} OR city ILIKE $${n})`);
   }
-  if (req.query.industry) {
-    params.push(String(req.query.industry));
+  if (query.industry) {
+    params.push(String(query.industry));
     where.push(`industry = $${params.length}`);
   }
-  if (toId(req.query.city_id) !== null) {
-    params.push(toId(req.query.city_id));
+  if (toId(query.city_id) !== null) {
+    params.push(toId(query.city_id));
     where.push(`city_id = $${params.length}`);
   }
-  if (STATUSES.includes(req.query.status)) {
-    params.push(req.query.status);
+  if (STATUSES.includes(query.status)) {
+    params.push(query.status);
     where.push(`status = $${params.length}`);
   }
 
   const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
   // Object.hasOwn: only our own keys (not built-in names like "__proto__")
-  const order = Object.hasOwn(SORTS, String(req.query.sort)) ? SORTS[req.query.sort] : SORTS.recommended;   // only our own fixed SQL
-  const limit = Math.min(Math.max(Number(req.query.limit) || 24, 1), 60);
-  const offset = Math.max(Number(req.query.offset) || 0, 0);
-  const pageParams = [...params, limit, offset];
+  const order = Object.hasOwn(SORTS, String(query.sort)) ? SORTS[query.sort] : SORTS.recommended;   // only our own fixed SQL
+  const limit = Math.min(Math.max(Number(query.limit) || 24, 1), 60);
+  const offset = Math.max(Number(query.offset) || 0, 0);
   const n = params.length;
 
-  const [list, count] = await Promise.all([
-    pool.query(`SELECT * FROM company_cards ${whereSql} ORDER BY ${order} LIMIT $${n + 1} OFFSET $${n + 2}`, pageParams),
-    pool.query(`SELECT COUNT(*) AS total FROM company_cards ${whereSql}`, params),
-  ]);
-  res.json({ companies: list.rows, total: count.rows[0].total });
+  // The same filters always give the same answer, so it is remembered (lib/cache.js)
+  const key = JSON.stringify(['companies', whereSql, params, order, limit, offset]);
+  return remember(key, async () => {
+    // One query gives the page AND the number of matches: COUNT(*) OVER ()
+    // counts all matching rows before LIMIT cuts the page.
+    const { rows } = await pool.query(
+      `SELECT *, COUNT(*) OVER () AS total_matches FROM company_cards ${whereSql}
+       ORDER BY ${order} LIMIT $${n + 1} OFFSET $${n + 2}`,
+      [...params, limit, offset]
+    );
+    let total = rows.length > 0 ? rows[0].total_matches : 0;
+    if (rows.length === 0 && offset > 0) {   // asked past the end: count separately
+      total = (await pool.query(`SELECT COUNT(*) AS total FROM company_cards ${whereSql}`, params)).rows[0].total;
+    }
+    const companies = rows.map(({ total_matches, ...company }) => company);
+    return { companies, total };
+  }, renew);
+}
+
+router.get('/companies', async (req, res) => {
+  res.json(await listCompanies(req.query));
 });
 
 // GET /api/stats — numbers and the industry chart on the home page
+function loadStats(renew = false) {
+  return remember('stats', async () => {
+    const [totals, industries] = await Promise.all([
+      pool.query(
+        `SELECT (SELECT COUNT(*) FROM company_cards WHERE status = 'raising') AS raising,
+                (SELECT COUNT(*) FROM paid_investments)                      AS investments,
+                (SELECT COALESCE(SUM(amount), 0) FROM paid_investments)      AS total_raised`
+      ),
+      pool.query(
+        `SELECT c.industry, SUM(pi.amount) AS raised
+         FROM paid_investments pi
+         JOIN companies c ON c.id = pi.company_id
+         GROUP BY c.industry
+         ORDER BY raised DESC`
+      ),
+    ]);
+    return { ...totals.rows[0], industries: industries.rows };
+  }, renew);
+}
+
 router.get('/stats', async (req, res) => {
-  const [totals, industries] = await Promise.all([
-    pool.query(
-      `SELECT (SELECT COUNT(*) FROM company_cards WHERE status = 'raising') AS raising,
-              (SELECT COUNT(*) FROM paid_investments)                      AS investments,
-              (SELECT COALESCE(SUM(amount), 0) FROM paid_investments)      AS total_raised`
-    ),
-    pool.query(
-      `SELECT c.industry, SUM(pi.amount) AS raised
-       FROM paid_investments pi
-       JOIN companies c ON c.id = pi.company_id
-       GROUP BY c.industry
-       ORDER BY raised DESC`
-    ),
-  ]);
-  res.json({ ...totals.rows[0], industries: industries.rows });
+  res.json(await loadStats());
 });
 
 // GET /api/companies/:id
@@ -223,3 +246,5 @@ router.get('/dashboard', businessOnly, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.listCompanies = listCompanies;   // app.js prepares the common lists
+module.exports.loadStats = loadStats;
